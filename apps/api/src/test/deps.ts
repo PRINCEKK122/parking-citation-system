@@ -3,6 +3,7 @@ import { Redis } from "ioredis";
 import { loadConfig } from "../config.js";
 import type { AppDeps } from "../deps.js";
 import { createLogger } from "../logger.js";
+import { bullChargeQueue } from "../payments/queue.js";
 import { generate } from "../seed/generate.js";
 import { loadSeed } from "../seed/load.js";
 import { createTestDatabase, type TestDatabase } from "./db.js";
@@ -14,6 +15,8 @@ export const TEST_SEED = 42;
 
 export interface TestDeps extends AppDeps {
   db: TestDatabase;
+  /** The BullMQ prefix this run's charge queue uses. */
+  queuePrefix: string;
   /** Move the test clock. It starts at TEST_NOW. */
   setNow(d: Date): void;
   close(): Promise<void>;
@@ -39,19 +42,26 @@ export async function createTestDeps({
     await loadSeed(db.pool, data, TEST_SEED);
   }
   const config = loadConfig({ ...process.env, NODE_ENV: "test", DATABASE_URL: db.url, ...env });
-  const redis = new Redis(config.REDIS_URL, { keyPrefix: `test:${randomUUID()}:` });
+  const runId = randomUUID();
+  const redis = new Redis(config.REDIS_URL, { keyPrefix: `test:${runId}:` });
+  // Each test file gets its own queue namespace too; a worker under test uses queuePrefix.
+  const queuePrefix = `test:${runId}:bull`;
+  const charges = bullChargeQueue(config.REDIS_URL, queuePrefix);
   let now = TEST_NOW;
   return {
     config,
     logger: createLogger(config),
     pool: db.pool,
     redis,
+    charges,
+    queuePrefix,
     now: () => now,
     setNow(d) {
       now = d;
     },
     db,
     async close() {
+      await charges.close();
       await redis.quit();
       await db.drop();
     },

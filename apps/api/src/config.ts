@@ -8,6 +8,9 @@ const envSchema = z.object({
   REDIS_URL: z.string().min(1).default("redis://localhost:6379"),
   SESSION_SECRET: z.string().min(16).default("dev-only-session-secret-change-me"),
   GATEWAY_URL: z.url().default("http://localhost:4100"),
+  GATEWAY_API_KEY: z.string().min(8).default("dev-only-gateway-key"),
+  /** Prefix for BullMQ keys in Redis; the worker must use the same one. */
+  QUEUE_PREFIX: z.string().min(1).default("pcs"),
   WEBHOOK_HMAC_SECRET: z.string().min(8).default("dev-only-webhook-secret"),
   // Lookup rate limits per client IP (F1): enough for a person, too few for scraping.
   LOOKUP_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
@@ -25,7 +28,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
   }
   const config = parsed.data;
   if (config.NODE_ENV === "production") {
-    for (const key of ["SESSION_SECRET", "WEBHOOK_HMAC_SECRET"] as const) {
+    for (const key of ["SESSION_SECRET", "WEBHOOK_HMAC_SECRET", "GATEWAY_API_KEY"] as const) {
       if (config[key].startsWith("dev-only") || config[key].startsWith("change-me")) {
         throw new Error(`Invalid API configuration: set a real ${key} in production.`);
       }

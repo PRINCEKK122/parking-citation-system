@@ -16,6 +16,7 @@ function brokenDeps(): AppDeps {
     logger: createLogger(config),
     pool: { query: down } as unknown as AppDeps["pool"],
     redis: { ping: down } as unknown as AppDeps["redis"],
+    charges: { enqueue: down, close: async () => {} },
     now: () => new Date(),
   };
 }
