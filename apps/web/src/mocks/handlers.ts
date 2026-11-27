@@ -399,6 +399,9 @@ export function createMockApi({ gatewayUrl, session = memorySession() }: MockApi
       return new HttpResponse(null, { status: 204 });
     }),
 
+    // The real API sets the CSRF cookie here; the mocks do not check CSRF, so nothing to do.
+    http.get("/api/auth/csrf", () => new HttpResponse(null, { status: 204 })),
+
     http.get("/api/auth/me", () => {
       const user = currentUser();
       return user ? HttpResponse.json({ user }) : fail(401, "unauthorized", "Not signed in.");

@@ -9,7 +9,7 @@ import {
   type StateCode,
 } from "@pcs/shared";
 import { ApiRequestError, addVehicle, listMyPayments, listVehicles } from "../../api/client.js";
-import { requireRole } from "../../session.js";
+import { requireRole, redirectIfSignedOut } from "../../session.js";
 
 export interface AccountData {
   user: SessionUser;
@@ -64,6 +64,7 @@ export async function accountAction({ request }: ActionFunctionArgs): Promise<Ad
     });
     return { ok: true };
   } catch (e) {
+    redirectIfSignedOut(e, request);
     if (!(e instanceof ApiRequestError)) throw e;
     return {
       ok: false,

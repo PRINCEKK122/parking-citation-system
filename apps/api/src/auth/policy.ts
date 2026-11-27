@@ -31,6 +31,8 @@ export const POLICY: readonly PolicyRule[] = [
   { method: "POST", path: "/api/auth/register", allow: EVERYONE },
   { method: "POST", path: "/api/auth/sign-out", allow: EVERYONE },
   { method: "GET", path: "/api/auth/me", allow: ["resident", "staff"] },
+  // Sets the CSRF cookie for a page whose first request would otherwise be a POST.
+  { method: "GET", path: "/api/auth/csrf", allow: EVERYONE },
 
   { method: "GET", path: "/api/me/vehicles", allow: ["resident"] },
   { method: "POST", path: "/api/me/vehicles", allow: ["resident"] },

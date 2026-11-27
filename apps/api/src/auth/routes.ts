@@ -78,6 +78,11 @@ export function authRouter(deps: AppDeps) {
     res.status(204).end();
   });
 
+  // The CSRF middleware has already set the cookie on this response; nothing else to send.
+  router.get("/auth/csrf", (_req, res) => {
+    res.status(204).end();
+  });
+
   router.get("/auth/me", (req, res) => {
     res.json({ user: sessionUser(req) } satisfies SessionResponse);
   });

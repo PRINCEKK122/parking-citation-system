@@ -43,9 +43,28 @@ npm run dev:gateway    # simulated card gateway at http://localhost:4100/health
 npm run dev:worker     # charge worker and reconciler
 ```
 
+## Running the whole system locally
+
+With `VITE_USE_MOCKS=false` (the default in `.env.example`), the web app talks to the real
+services. Start Postgres and Redis, migrate and seed, then run the API, gateway, worker and web
+app (one terminal each, or with your process manager of choice):
+
+```bash
+npm run dev:services && npm run seed
+npm run dev:api
+npm run dev:gateway
+npm run dev:worker
+npm run dev            # http://localhost:5173; /api is proxied to the API
+```
+
+The seed contains the same demo records as the mocks (table below), except the mock-only
+triggers `RATELIM`, `ERROR500` and the two simulated races; real rate limits and races apply
+instead. If port 5173 is taken, run `npm run dev -- --port 5175` and set
+`WEB_ORIGIN=http://localhost:5175` for the API and gateway.
+
 ## Running the frontend without a backend
 
-With `VITE_USE_MOCKS=true` (the default in `.env.example`), a service worker in the browser
+With `VITE_USE_MOCKS=true` (used by the preview deploy and the e2e tests), a service worker in the browser
 answers every `/api` and gateway call from synthetic data, so the whole UI works with no API,
 database or gateway running. The footer says when mocks are on. The handlers live in
 `apps/web/src/mocks/` and the tests check every mocked response against the shared schemas.
