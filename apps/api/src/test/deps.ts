@@ -46,7 +46,7 @@ export async function createTestDeps({
   const redis = new Redis(config.REDIS_URL, { keyPrefix: `test:${runId}:` });
   // Each test file gets its own queue namespace too; a worker under test uses queuePrefix.
   const queuePrefix = `test:${runId}:bull`;
-  const charges = bullChargeQueue(config.REDIS_URL, queuePrefix);
+  const charges = bullChargeQueue(config.REDIS_URL, queuePrefix, config.CHARGE_RETRY_DELAY_MS);
   let now = TEST_NOW;
   return {
     config,

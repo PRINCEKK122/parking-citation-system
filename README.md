@@ -14,13 +14,14 @@ All data is synthetic and all cards are test cards. Not affiliated with any city
 
 ## Repository layout
 
-| Path              | What it is                                                             |
-| ----------------- | ---------------------------------------------------------------------- |
-| `apps/web`        | React + TypeScript frontend (Vite)                                     |
-| `apps/api`        | REST API (Express): lookup, payments, auth, staff                      |
-| `apps/worker`     | BullMQ charge worker and reconciler                                    |
-| `apps/gateway`    | Simulated payment gateway with fault injection                         |
-| `packages/shared` | Zod schemas and types shared by web and API (one source of validation) |
+| Path                | What it is                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
+| `apps/web`          | React + TypeScript frontend (Vite)                                                                |
+| `apps/api`          | REST API (Express): lookup, payments, auth, staff                                                 |
+| `apps/worker`       | BullMQ charge worker and reconciler                                                               |
+| `apps/gateway`      | Simulated payment gateway with fault injection                                                    |
+| `packages/shared`   | Zod schemas and types shared by web and API (one source of validation)                            |
+| `packages/payments` | Server-side payment pipeline: gateway client, the processing → terminal transition, charge worker |
 
 ## Requirements
 
@@ -39,6 +40,7 @@ npm run seed           # loads synthetic data: 10k vehicles plus the demo record
 npm run dev            # web app at http://localhost:5173
 npm run dev:api        # API at http://localhost:4000/health
 npm run dev:gateway    # simulated card gateway at http://localhost:4100/health
+npm run dev:worker     # charge worker: takes payments off the queue and charges them
 ```
 
 ## Running the frontend without a backend

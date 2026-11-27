@@ -9,10 +9,15 @@ export interface ChargeJobData {
   paymentId: string;
 }
 
-/** Retries for timeouts and gateway 5xx: 5 attempts, waiting 1 s, 2 s, 4 s, 8 s between them. */
-export const CHARGE_JOB_OPTIONS = {
-  attempts: 5,
-  backoff: { type: "exponential", delay: 1000 },
-  removeOnComplete: { age: 24 * 3600, count: 10_000 },
-  removeOnFail: { age: 7 * 24 * 3600 },
-} as const;
+/**
+ * Retries for timeouts and gateway 5xx: 5 attempts, waiting 1 s, 2 s, 4 s, 8 s between them
+ * by default. Tests pass a shorter base delay.
+ */
+export function chargeJobOptions(retryDelayMs = 1000) {
+  return {
+    attempts: 5,
+    backoff: { type: "exponential" as const, delay: retryDelayMs },
+    removeOnComplete: { age: 24 * 3600, count: 10_000 },
+    removeOnFail: { age: 7 * 24 * 3600 },
+  };
+}

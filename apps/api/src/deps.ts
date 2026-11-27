@@ -22,7 +22,11 @@ export function createDeps(config: ApiConfig): AppDeps {
   pool.on("error", (err) => logger.error({ err }, "idle database client error"));
   const redis = new Redis(config.REDIS_URL, { maxRetriesPerRequest: 2, lazyConnect: false });
   redis.on("error", (err) => logger.warn({ err: err.message }, "redis error"));
-  const charges = bullChargeQueue(config.REDIS_URL, config.QUEUE_PREFIX);
+  const charges = bullChargeQueue(
+    config.REDIS_URL,
+    config.QUEUE_PREFIX,
+    config.CHARGE_RETRY_DELAY_MS,
+  );
   return { config, logger, pool, redis, charges, now: () => new Date() };
 }
 

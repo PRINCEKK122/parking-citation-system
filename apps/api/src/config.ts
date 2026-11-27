@@ -11,6 +11,8 @@ const envSchema = z.object({
   GATEWAY_API_KEY: z.string().min(8).default("dev-only-gateway-key"),
   /** Prefix for BullMQ keys in Redis; the worker must use the same one. */
   QUEUE_PREFIX: z.string().min(1).default("pcs"),
+  /** Base delay between charge retries (doubles each time). */
+  CHARGE_RETRY_DELAY_MS: z.coerce.number().int().positive().default(1000),
   WEBHOOK_HMAC_SECRET: z.string().min(8).default("dev-only-webhook-secret"),
   // Lookup rate limits per client IP (F1): enough for a person, too few for scraping.
   LOOKUP_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),

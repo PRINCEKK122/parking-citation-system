@@ -20,5 +20,9 @@
     "@types/express": "^5.0.6",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2"
+  },
+  "exports": {
+    ".": "./src/app.ts",
+    "./config": "./src/config.ts"
   }
 }

@@ -1,5 +1,5 @@
 import { Queue } from "bullmq";
-import { CHARGE_JOB, CHARGE_JOB_OPTIONS, CHARGE_QUEUE, type ChargeJobData } from "@pcs/shared";
+import { CHARGE_JOB, CHARGE_QUEUE, chargeJobOptions, type ChargeJobData } from "@pcs/shared";
 
 /** What the API needs from the charge queue. */
 export interface ChargeQueue {
@@ -8,11 +8,19 @@ export interface ChargeQueue {
   close(): Promise<void>;
 }
 
-export function bullChargeQueue(redisUrl: string, prefix: string): ChargeQueue {
+export function bullChargeQueue(
+  redisUrl: string,
+  prefix: string,
+  retryDelayMs?: number,
+): ChargeQueue {
   const queue = new Queue<ChargeJobData>(CHARGE_QUEUE, { connection: { url: redisUrl }, prefix });
   return {
     async enqueue(paymentId) {
-      await queue.add(CHARGE_JOB, { paymentId }, { ...CHARGE_JOB_OPTIONS, jobId: paymentId });
+      await queue.add(
+        CHARGE_JOB,
+        { paymentId },
+        { ...chargeJobOptions(retryDelayMs), jobId: paymentId },
+      );
     },
     close: () => queue.close(),
   };

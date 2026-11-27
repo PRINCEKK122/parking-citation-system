@@ -1,0 +1,25 @@
+import { z } from "zod";
+
+const envSchema = z.object({
+  DATABASE_URL: z.string().min(1).default("postgres://pcs:pcs_dev_password@localhost:5432/pcs"),
+  REDIS_URL: z.string().min(1).default("redis://localhost:6379"),
+  GATEWAY_URL: z.url().default("http://localhost:4100"),
+  GATEWAY_API_KEY: z.string().min(8).default("dev-only-gateway-key"),
+  /** Give up on one gateway request after this long; the job is retried with the same key. */
+  GATEWAY_TIMEOUT_MS: z.coerce.number().int().positive().default(5000),
+  /** Must match the API's QUEUE_PREFIX. */
+  QUEUE_PREFIX: z.string().min(1).default("pcs"),
+  CHARGE_RETRY_DELAY_MS: z.coerce.number().int().positive().default(1000),
+  WORKER_CONCURRENCY: z.coerce.number().int().positive().default(5),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+});
+
+export type WorkerConfig = z.infer<typeof envSchema>;
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
+  const parsed = envSchema.safeParse(env);
+  if (!parsed.success) {
+    throw new Error(`Invalid worker configuration: ${z.prettifyError(parsed.error)}`);
+  }
+  return parsed.data;
+}
