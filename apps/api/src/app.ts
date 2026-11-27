@@ -10,6 +10,7 @@ import type { AppDeps } from "./deps.js";
 import { errorHandler, notFound } from "./http/errors.js";
 import { lookupRouter } from "./lookup/routes.js";
 import { paymentsRouter } from "./payments/routes.js";
+import { staffRouter } from "./staff/routes.js";
 
 const REQUEST_ID_HEADER = "X-Request-Id";
 const SAFE_REQUEST_ID = /^[\w.-]{1,64}$/;
@@ -79,6 +80,7 @@ export function createApp(deps: AppDeps) {
   app.use("/api", authRouter(deps));
   app.use("/api", accountRouter(deps));
   app.use("/api", paymentsRouter(deps));
+  app.use("/api", staffRouter(deps));
 
   app.use(notFound);
   app.use(errorHandler);
