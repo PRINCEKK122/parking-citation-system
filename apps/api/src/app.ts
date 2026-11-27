@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import express from "express";
 import { pinoHttp } from "pino-http";
+import { accountRouter } from "./account/routes.js";
+import { csrfProtection } from "./auth/csrf.js";
+import { enforcePolicy } from "./auth/policy.js";
+import { authRouter } from "./auth/routes.js";
+import { sessionMiddleware } from "./auth/session.js";
 import type { AppDeps } from "./deps.js";
 import { errorHandler, notFound } from "./http/errors.js";
 import { lookupRouter } from "./lookup/routes.js";
@@ -59,7 +64,19 @@ export function createApp(deps: AppDeps) {
     });
   });
 
+  // Security layers for /api, in order: CSRF token and origin, session, then the policy table.
+  app.use(
+    csrfProtection({
+      webOrigin: deps.config.WEB_ORIGIN,
+      secure: deps.config.NODE_ENV === "production",
+    }),
+  );
+  app.use(sessionMiddleware(deps));
+  app.use(enforcePolicy);
+
   app.use("/api", lookupRouter(deps));
+  app.use("/api", authRouter(deps));
+  app.use("/api", accountRouter(deps));
 
   app.use(notFound);
   app.use(errorHandler);
