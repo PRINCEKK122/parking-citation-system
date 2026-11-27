@@ -1,0 +1,26 @@
+import { Redis } from "ioredis";
+import type { Logger } from "pino";
+import type { ApiConfig } from "./config.js";
+import { createPool, type Pool } from "./db/pool.js";
+import { createLogger } from "./logger.js";
+
+/** Everything the app needs from the outside world. Tests build their own. */
+export interface AppDeps {
+  config: ApiConfig;
+  logger: Logger;
+  pool: Pool;
+  redis: Redis;
+}
+
+export function createDeps(config: ApiConfig): AppDeps {
+  const logger = createLogger(config);
+  const pool = createPool(config.DATABASE_URL);
+  pool.on("error", (err) => logger.error({ err }, "idle database client error"));
+  const redis = new Redis(config.REDIS_URL, { maxRetriesPerRequest: 2, lazyConnect: false });
+  redis.on("error", (err) => logger.warn({ err: err.message }, "redis error"));
+  return { config, logger, pool, redis };
+}
+
+export async function closeDeps(deps: AppDeps) {
+  await Promise.allSettled([deps.pool.end(), deps.redis.quit()]);
+}

@@ -1,8 +1,15 @@
 import { z } from "zod";
 
 const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   API_PORT: z.coerce.number().int().positive().default(4000),
-  WEB_ORIGIN: z.string().url().default("http://localhost:5173"),
+  WEB_ORIGIN: z.url().default("http://localhost:5173"),
+  DATABASE_URL: z.string().min(1).default("postgres://pcs:pcs_dev_password@localhost:5432/pcs"),
+  REDIS_URL: z.string().min(1).default("redis://localhost:6379"),
+  SESSION_SECRET: z.string().min(16).default("dev-only-session-secret-change-me"),
+  GATEWAY_URL: z.url().default("http://localhost:4100"),
+  WEBHOOK_HMAC_SECRET: z.string().min(8).default("dev-only-webhook-secret"),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
 });
 
 export type ApiConfig = z.infer<typeof envSchema>;
@@ -11,7 +18,15 @@ export type ApiConfig = z.infer<typeof envSchema>;
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
   const parsed = envSchema.safeParse(env);
   if (!parsed.success) {
-    throw new Error(`Invalid API configuration: ${parsed.error.message}`);
+    throw new Error(`Invalid API configuration: ${z.prettifyError(parsed.error)}`);
   }
-  return parsed.data;
+  const config = parsed.data;
+  if (config.NODE_ENV === "production") {
+    for (const key of ["SESSION_SECRET", "WEBHOOK_HMAC_SECRET"] as const) {
+      if (config[key].startsWith("dev-only") || config[key].startsWith("change-me")) {
+        throw new Error(`Invalid API configuration: set a real ${key} in production.`);
+      }
+    }
+  }
+  return config;
 }

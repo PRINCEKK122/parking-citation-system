@@ -1,27 +1,65 @@
-import express, { type ErrorRequestHandler } from "express";
-import type { ApiError } from "@pcs/shared";
+import { randomUUID } from "node:crypto";
+import express from "express";
+import { pinoHttp } from "pino-http";
+import type { AppDeps } from "./deps.js";
+import { errorHandler, notFound } from "./http/errors.js";
+
+const REQUEST_ID_HEADER = "X-Request-Id";
+const SAFE_REQUEST_ID = /^[\w.-]{1,64}$/;
+
+/** Resolve within ms, or reject: a health check must not hang when a dependency does. */
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error("timeout")), ms).unref()),
+  ]);
+}
 
 /** App factory, so tests can create an app without opening a port. */
-export function createApp() {
+export function createApp(deps: AppDeps) {
+  const { pool, redis, logger } = deps;
   const app = express();
   app.disable("x-powered-by");
+  // One reverse proxy (Caddy) sits in front in deployment; trust it for the client IP.
+  app.set("trust proxy", 1);
+
+  // Request IDs: keep a well-formed one from the proxy, otherwise make one; echo it back.
+  app.use(
+    pinoHttp({
+      logger,
+      genReqId: (req, res) => {
+        const incoming = req.headers[REQUEST_ID_HEADER.toLowerCase()];
+        const id =
+          typeof incoming === "string" && SAFE_REQUEST_ID.test(incoming) ? incoming : randomUUID();
+        res.setHeader(REQUEST_ID_HEADER, id);
+        return id;
+      },
+      customLogLevel: (_req, res, err) =>
+        err || res.statusCode >= 500 ? "error" : res.statusCode >= 400 ? "warn" : "info",
+      autoLogging: { ignore: (req) => req.url === "/health" },
+    }),
+  );
   app.use(express.json({ limit: "32kb" }));
 
-  app.get("/health", (_req, res) => {
-    res.json({ status: "ok", service: "api" });
+  app.get("/health", async (_req, res) => {
+    const [database, cache] = await Promise.allSettled([
+      withTimeout(pool.query("SELECT 1"), 1_000),
+      withTimeout(redis.ping(), 1_000),
+    ]);
+    const checks = {
+      database: database.status === "fulfilled" ? "ok" : "down",
+      redis: cache.status === "fulfilled" ? "ok" : "down",
+    } as const;
+    const healthy = checks.database === "ok" && checks.redis === "ok";
+    res.status(healthy ? 200 : 503).json({
+      status: healthy ? "ok" : "degraded",
+      service: "api",
+      checks,
+    });
   });
 
-  app.use((_req, res) => {
-    const body: ApiError = { error: { code: "not_found", message: "No such route." } };
-    res.status(404).json(body);
-  });
-
-  const onError: ErrorRequestHandler = (err, _req, res, _next) => {
-    console.error(err);
-    const body: ApiError = { error: { code: "internal", message: "Something went wrong." } };
-    res.status(500).json(body);
-  };
-  app.use(onError);
+  app.use(notFound);
+  app.use(errorHandler);
 
   return app;
 }
