@@ -11,6 +11,7 @@ import { errorHandler, notFound } from "./http/errors.js";
 import { lookupRouter } from "./lookup/routes.js";
 import { paymentsRouter } from "./payments/routes.js";
 import { staffRouter } from "./staff/routes.js";
+import { webhooksRouter } from "./webhooks/routes.js";
 
 const REQUEST_ID_HEADER = "X-Request-Id";
 const SAFE_REQUEST_ID = /^[\w.-]{1,64}$/;
@@ -47,7 +48,15 @@ export function createApp(deps: AppDeps) {
       autoLogging: { ignore: (req) => req.url === "/health" },
     }),
   );
-  app.use(express.json({ limit: "32kb" }));
+  app.use(
+    express.json({
+      limit: "32kb",
+      // Webhook signatures cover the exact bytes sent, so keep them for that route.
+      verify: (req, _res, buf) => {
+        if (req.url?.startsWith("/api/webhooks/")) req.rawBody = buf.toString("utf8");
+      },
+    }),
+  );
 
   app.get("/health", async (_req, res) => {
     const [database, cache] = await Promise.allSettled([
@@ -81,6 +90,7 @@ export function createApp(deps: AppDeps) {
   app.use("/api", accountRouter(deps));
   app.use("/api", paymentsRouter(deps));
   app.use("/api", staffRouter(deps));
+  app.use("/api", webhooksRouter(deps));
 
   app.use(notFound);
   app.use(errorHandler);

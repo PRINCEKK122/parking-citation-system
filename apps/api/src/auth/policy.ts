@@ -10,6 +10,8 @@ export interface PolicyRule {
   method: "GET" | "POST" | "DELETE";
   path: string;
   allow: readonly Actor[];
+  /** Authenticated by something other than the session, checked in the handler. */
+  authenticatedBy?: "hmac_signature";
 }
 
 const EVERYONE: readonly Actor[] = ACTORS;
@@ -40,7 +42,12 @@ export const POLICY: readonly PolicyRule[] = [
   { method: "POST", path: "/api/staff/payments/:id/void", allow: ["staff"] },
 
   // Authenticated by HMAC signature, not by session (card S2-10).
-  { method: "POST", path: "/api/webhooks/gateway", allow: EVERYONE },
+  {
+    method: "POST",
+    path: "/api/webhooks/gateway",
+    allow: EVERYONE,
+    authenticatedBy: "hmac_signature",
+  },
 ];
 
 const compiled = POLICY.map((rule) => ({

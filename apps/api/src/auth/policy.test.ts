@@ -44,7 +44,11 @@ describe.skipIf(!hasDatabase)("T8 role × route matrix", () => {
       const c = await clientFor(actor);
       const path = rule.path.replace(/:[a-z]+/gi, randomUUID());
       const res = await c.send(rule.method, path, {});
-      if (rule.allow.includes(actor)) {
+      if (rule.authenticatedBy === "hmac_signature") {
+        // The policy lets every actor through to the handler, which wants a signature instead.
+        expect(res.status).toBe(401);
+        expect(res.body.error.message).toBe("Invalid webhook signature.");
+      } else if (rule.allow.includes(actor)) {
         expect([401, 403], `${actor} should reach ${rule.method} ${rule.path}`).not.toContain(
           res.status,
         );
