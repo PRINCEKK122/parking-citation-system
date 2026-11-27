@@ -8,6 +8,25 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # Integration tests create throwaway databases here and use Redis.
+    services:
+      postgres:
+        image: postgres:17.6-alpine
+        env:
+          POSTGRES_USER: pcs
+          POSTGRES_PASSWORD: pcs_ci_password
+          POSTGRES_DB: pcs
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pcs -d pcs" --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgres://pcs:pcs_ci_password@localhost:5432/pcs
+      REDIS_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

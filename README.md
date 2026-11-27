@@ -25,7 +25,8 @@ All data is synthetic and all cards are test cards. Not affiliated with any city
 ## Requirements
 
 - Node.js 24 LTS (see `.nvmrc`; 22 also works)
-- Docker, for Postgres 17 and Redis 7
+- Docker, for Postgres 17 and Redis 7. If a local Postgres already uses port 5432, set
+  `POSTGRES_PORT` (for example 5433) in `.env` and use the same port in `DATABASE_URL`.
 
 ## Getting started
 
@@ -33,6 +34,7 @@ All data is synthetic and all cards are test cards. Not affiliated with any city
 cp .env.example .env
 npm install
 npm run dev:services   # starts Postgres and Redis, waits until healthy
+npm run migrate        # creates the tables
 npm run dev            # web app at http://localhost:5173
 npm run dev:api        # API at http://localhost:4000/health
 ```
@@ -83,6 +85,7 @@ pick this GitHub repository, and keep the settings it reads from `netlify.toml`.
 | `npm test`              | Unit tests in every workspace                                                                                      |
 | `npm run e2e`           | Playwright end-to-end tests (T3, T4) on a production build with mocks; first run `npx playwright install chromium` |
 | `npm run format`        | Rewrites files with Prettier                                                                                       |
+| `npm run migrate`       | Applies database migrations (`apps/api/migrations`); `npm run migrate:down` rolls back the last one                |
 | `npm run stop:services` | Stops Postgres and Redis (data volumes are kept)                                                                   |
 
 CI runs the same checks plus the build on every push to `main` and on pull requests.
