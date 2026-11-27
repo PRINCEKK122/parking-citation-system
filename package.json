@@ -27,7 +27,8 @@
     "migrate:down": "npm run migrate:down --workspace @pcs/api",
     "seed": "npm run seed --workspace @pcs/api --",
     "dev:gateway": "npm run dev --workspace @pcs/gateway",
-    "dev:worker": "npm run dev --workspace @pcs/worker"
+    "dev:worker": "npm run dev --workspace @pcs/worker",
+    "e2e:full": "npm run e2e:full --workspace @pcs/web"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

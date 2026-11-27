@@ -22,6 +22,8 @@ const envSchema = z.object({
     .int()
     .positive()
     .default(10 * 60_000),
+  /** If set, serve GET /health on this port (for process managers and the e2e harness). */
+  WORKER_HEALTH_PORT: z.coerce.number().int().positive().optional(),
   WORKER_CONCURRENCY: z.coerce.number().int().positive().default(5),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
 });

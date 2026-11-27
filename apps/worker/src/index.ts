@@ -1,3 +1,4 @@
+import { createServer } from "node:http";
 import pg from "pg";
 import pino from "pino";
 import {
@@ -42,9 +43,19 @@ const reconciler = startReconciler(
 );
 log.info({ concurrency: config.WORKER_CONCURRENCY }, "charge worker and reconciler started");
 
+// Healthy while the worker is connected to Redis and running.
+const health = config.WORKER_HEALTH_PORT
+  ? createServer((req, res) => {
+      const ok = req.url === "/health" && worker.isRunning();
+      res.writeHead(ok ? 200 : 503, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ status: ok ? "ok" : "down", service: "worker" }));
+    }).listen(config.WORKER_HEALTH_PORT)
+  : null;
+
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
     log.info({ signal }, "shutting down: finishing jobs in progress");
+    health?.close();
     void Promise.all([worker.close(), reconciler.stop()])
       .then(() => jobs.close())
       .then(() => pool.end())

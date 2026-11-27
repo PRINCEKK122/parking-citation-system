@@ -188,11 +188,16 @@ describe.skipIf(!hasDatabase)("webhooks end to end", () => {
   it("settles the slow card, which the worker leaves pending, by webhook", async () => {
     const id = await pay(CITATION.abc, 5500, "4000000000000077");
     await eventually(async () => (await stateOf(id)) === "succeeded");
-    const events = await deps.pool.query(
-      `SELECT type FROM webhook_events WHERE payment_id = $1 ORDER BY received_at`,
-      [id],
-    );
-    expect(events.rows.map((r) => r.type)).toEqual(["charge.pending", "charge.succeeded"]);
+    // The handler records an event just after applying it, so wait for both rows.
+    const types = async () =>
+      (
+        await deps.pool.query(
+          `SELECT type FROM webhook_events WHERE payment_id = $1 ORDER BY received_at`,
+          [id],
+        )
+      ).rows.map((r) => r.type);
+    await eventually(async () => (await types()).length === 2);
+    expect(await types()).toEqual(["charge.pending", "charge.succeeded"]);
   });
 
   it("stays correct with duplicate and out-of-order webhooks from the gateway", async () => {

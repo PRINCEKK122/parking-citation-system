@@ -112,6 +112,25 @@ no backend. To set it up once: in Netlify, choose **Add new site → Import an e
 pick this GitHub repository, and keep the settings it reads from `netlify.toml`. Every push to
 `main` then redeploys. The end-to-end tests run against the same build settings.
 
+## Where each planned test lives
+
+| Test | What it checks                                                        | File                                                       |
+| ---- | --------------------------------------------------------------------- | ---------------------------------------------------------- |
+| T1   | Lookup to receipt on the full stack (real API, gateway, worker)       | `apps/web/e2e-full/t1-lookup-to-receipt.spec.ts`           |
+| T2   | Five lookup outcomes, near match, rate limits                         | `apps/api/src/lookup/lookup.test.ts`, `distance.test.ts`   |
+| T3   | State picker matches abbreviations first                              | `apps/web/e2e/t3-state-picker.spec.ts`                     |
+| T4   | A declined card keeps the form                                        | `apps/web/e2e/t4-declined-card.spec.ts`                    |
+| T5   | 10 concurrent same-key payments: one payment, one charge              | `apps/api/src/payments/payments.test.ts`, `worker.test.ts` |
+| T6   | Online and staff payment race: one 2xx, one 409                       | `apps/api/src/staff/staff.test.ts`                         |
+| T7   | Worker dies after charging: payment succeeds, one charge              | `apps/api/src/payments/reconciler.test.ts`                 |
+| T8   | Every route against every role, generated from the policy table       | `apps/api/src/auth/policy.test.ts`                         |
+| T9   | Bad webhook signature: 401, no change; replayed event: 200, no change | `apps/api/src/webhooks/webhooks.test.ts`                   |
+
+API integration tests each create a throwaway Postgres database and a Redis key prefix, so
+they run in parallel and never touch development data. They need `npm run dev:services`; without
+`DATABASE_URL` they are skipped. `npm run e2e:full` runs T1 on its own ports and its own
+`pcs_e2e` database.
+
 ## Scripts
 
 | Command                     | Does                                                                                                                                  |
