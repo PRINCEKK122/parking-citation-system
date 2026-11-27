@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Validation schemas and types shared by the web app and the API",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./webhook-signature": "./src/node/webhookSignature.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

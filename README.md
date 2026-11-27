@@ -38,6 +38,7 @@ npm run migrate        # creates the tables
 npm run seed           # loads synthetic data: 10k vehicles plus the demo records below
 npm run dev            # web app at http://localhost:5173
 npm run dev:api        # API at http://localhost:4000/health
+npm run dev:gateway    # simulated card gateway at http://localhost:4100/health
 ```
 
 ## Running the frontend without a backend
@@ -69,6 +70,19 @@ Any future expiry date and any 3-digit CVC work. Accounts: `resident@example.com
 paid online, so the staff console won't offer to record a payment for it. To see the 409 from user
 story US3, search `T00050001` in the staff console and record a check: the mock pays it online at
 that moment, as if a resident beat the clerk to it.
+
+## Simulated gateway
+
+`apps/gateway` stands in for a card processor. The browser turns a test card into a token at
+`POST /v1/tokens`; the server charges the token at `POST /v1/charges` with the payment id as
+`Idempotency-Key`, so retrying a charge never charges twice. Charges, the ledger and the admin
+endpoints need `Authorization: Bearer $GATEWAY_API_KEY`. Results arrive as signed webhooks
+(`Gateway-Signature: t=…,v1=…`, HMAC-SHA256 with `WEBHOOK_HMAC_SECRET`).
+
+For evaluation M2, `GATEWAY_FAULT_RATE` (0 to 1) and `GATEWAY_SEED` inject seeded faults into
+charge requests: delays, 500s with and without a charge behind them, timeouts, and duplicate or
+out-of-order webhooks. `POST /v1/admin/config` changes the rate, seed or a forced fault at run
+time; `GET /v1/admin/stats` counts faults by kind; `GET /v1/ledger` lists every charge.
 
 ## Preview deploy (frontend with mock data)
 

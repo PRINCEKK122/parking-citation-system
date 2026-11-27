@@ -35,3 +35,45 @@ export const tokenizeErrorSchema = z.object({
   error: z.enum(["invalid_card", "expired_card"]),
 });
 export type TokenizeError = z.infer<typeof tokenizeErrorSchema>;
+
+// ---------- Server to gateway (API and worker only) ----------
+
+/** POST {gateway}/v1/charges, with the payment id as the Idempotency-Key header. */
+export const chargeRequestSchema = z.object({
+  token: z.string().min(1).max(200),
+  amountCents: z.number().int().positive(),
+  currency: z.literal("usd").default("usd"),
+  description: z.string().max(200).optional(),
+});
+export type ChargeRequest = z.input<typeof chargeRequestSchema>;
+
+export const chargeStatuses = ["pending", "succeeded", "failed"] as const;
+export const chargeStatusSchema = z.enum(chargeStatuses);
+export type ChargeStatus = z.infer<typeof chargeStatusSchema>;
+
+/**
+ * A charge in the gateway's ledger. One per Idempotency-Key, ever: repeating a request with
+ * the same key returns this same charge. `pending` settles later and is reported by webhook.
+ */
+export const chargeSchema = z.object({
+  id: z.string().startsWith("ch_"),
+  idempotencyKey: z.string().min(1),
+  amountCents: z.number().int().positive(),
+  status: chargeStatusSchema,
+  failureCode: z.enum(["card_declined"]).nullable(),
+  createdAt: z.iso.datetime(),
+});
+export type Charge = z.infer<typeof chargeSchema>;
+
+export const webhookEventTypes = ["charge.pending", "charge.succeeded", "charge.failed"] as const;
+
+/** POST {api}/api/webhooks/gateway, signed with the Gateway-Signature header. */
+export const webhookEventSchema = z.object({
+  id: z.string().startsWith("evt_"),
+  type: z.enum(webhookEventTypes),
+  created: z.number().int(),
+  data: chargeSchema,
+});
+export type WebhookEvent = z.infer<typeof webhookEventSchema>;
+
+export const WEBHOOK_SIGNATURE_HEADER = "Gateway-Signature";
