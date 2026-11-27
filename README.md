@@ -35,6 +35,7 @@ cp .env.example .env
 npm install
 npm run dev:services   # starts Postgres and Redis, waits until healthy
 npm run migrate        # creates the tables
+npm run seed           # loads synthetic data: 10k vehicles plus the demo records below
 npm run dev            # web app at http://localhost:5173
 npm run dev:api        # API at http://localhost:4000/health
 ```
@@ -78,14 +79,15 @@ pick this GitHub repository, and keep the settings it reads from `netlify.toml`.
 
 ## Scripts
 
-| Command                 | Does                                                                                                               |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `npm run check`         | Format check, lint, typecheck and tests (as CI)                                                                    |
-| `npm run build`         | Builds every workspace                                                                                             |
-| `npm test`              | Unit tests in every workspace                                                                                      |
-| `npm run e2e`           | Playwright end-to-end tests (T3, T4) on a production build with mocks; first run `npx playwright install chromium` |
-| `npm run format`        | Rewrites files with Prettier                                                                                       |
-| `npm run migrate`       | Applies database migrations (`apps/api/migrations`); `npm run migrate:down` rolls back the last one                |
-| `npm run stop:services` | Stops Postgres and Redis (data volumes are kept)                                                                   |
+| Command                     | Does                                                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`             | Format check, lint, typecheck and tests (as CI)                                                                                       |
+| `npm run build`             | Builds every workspace                                                                                                                |
+| `npm test`                  | Unit tests in every workspace                                                                                                         |
+| `npm run e2e`               | Playwright end-to-end tests (T3, T4) on a production build with mocks; first run `npx playwright install chromium`                    |
+| `npm run format`            | Rewrites files with Prettier                                                                                                          |
+| `npm run seed -- --seed 42` | Migrates, then replaces all data with a seeded synthetic set. Same seed and `--anchor` date (default: today, UTC) give identical data |
+| `npm run migrate`           | Applies database migrations (`apps/api/migrations`); `npm run migrate:down` rolls back the last one                                   |
+| `npm run stop:services`     | Stops Postgres and Redis (data volumes are kept)                                                                                      |
 
 CI runs the same checks plus the build on every push to `main` and on pull requests.
