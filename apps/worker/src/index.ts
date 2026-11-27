@@ -1,9 +1,17 @@
 import pg from "pg";
 import pino from "pino";
-import { httpGatewayClient, startChargeWorker } from "@pcs/payments";
+import {
+  bullChargeJobs,
+  httpGatewayClient,
+  startChargeWorker,
+  startReconciler,
+} from "@pcs/payments";
 import { loadConfig } from "./config.js";
 
-/** The charge worker: takes payments off the queue and charges them at the gateway (F4). */
+/**
+ * The charge worker takes payments off the queue and charges them at the gateway (F4); the
+ * reconciler, in the same process, settles payments left stuck in processing.
+ */
 const config = loadConfig();
 const log = pino({ level: config.LOG_LEVEL, base: { service: "worker" } });
 const pool = new pg.Pool({
@@ -23,13 +31,22 @@ const worker = startChargeWorker({
   concurrency: config.WORKER_CONCURRENCY,
   deps: { pool, gateway, log },
 });
-log.info({ concurrency: config.WORKER_CONCURRENCY }, "charge worker started");
+const jobs = bullChargeJobs(config.REDIS_URL, config.QUEUE_PREFIX, config.CHARGE_RETRY_DELAY_MS);
+const reconciler = startReconciler(
+  { pool, gateway, jobs, log },
+  {
+    intervalMs: config.RECONCILE_INTERVAL_MS,
+    staleAfterMs: config.RECONCILE_STALE_MS,
+    expireAfterMs: config.PAYMENT_EXPIRE_MS,
+  },
+);
+log.info({ concurrency: config.WORKER_CONCURRENCY }, "charge worker and reconciler started");
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
     log.info({ signal }, "shutting down: finishing jobs in progress");
-    void worker
-      .close()
+    void Promise.all([worker.close(), reconciler.stop()])
+      .then(() => jobs.close())
       .then(() => pool.end())
       .then(() => process.exit(0));
     setTimeout(() => process.exit(1), 15_000).unref();

@@ -10,6 +10,18 @@ const envSchema = z.object({
   /** Must match the API's QUEUE_PREFIX. */
   QUEUE_PREFIX: z.string().min(1).default("pcs"),
   CHARGE_RETRY_DELAY_MS: z.coerce.number().int().positive().default(1000),
+  /** Reconciler (S2-11): how often it runs, when a payment counts as stuck, when it expires. */
+  RECONCILE_INTERVAL_MS: z.coerce.number().int().positive().default(60_000),
+  RECONCILE_STALE_MS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(2 * 60_000),
+  PAYMENT_EXPIRE_MS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(10 * 60_000),
   WORKER_CONCURRENCY: z.coerce.number().int().positive().default(5),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
 });

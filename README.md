@@ -40,7 +40,7 @@ npm run seed           # loads synthetic data: 10k vehicles plus the demo record
 npm run dev            # web app at http://localhost:5173
 npm run dev:api        # API at http://localhost:4000/health
 npm run dev:gateway    # simulated card gateway at http://localhost:4100/health
-npm run dev:worker     # charge worker: takes payments off the queue and charges them
+npm run dev:worker     # charge worker and reconciler
 ```
 
 ## Running the frontend without a backend
