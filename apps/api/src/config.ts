@@ -9,6 +9,9 @@ const envSchema = z.object({
   SESSION_SECRET: z.string().min(16).default("dev-only-session-secret-change-me"),
   GATEWAY_URL: z.url().default("http://localhost:4100"),
   WEBHOOK_HMAC_SECRET: z.string().min(8).default("dev-only-webhook-secret"),
+  // Lookup rate limits per client IP (F1): enough for a person, too few for scraping.
+  LOOKUP_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
+  LOOKUP_LIMIT_PER_DAY: z.coerce.number().int().positive().default(100),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
 });
 

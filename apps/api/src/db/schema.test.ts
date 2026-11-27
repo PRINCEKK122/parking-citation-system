@@ -51,8 +51,8 @@ describe.skipIf(!hasDatabase)("database schema", () => {
     ).rejects.toMatchObject({ code: "23514", constraint: "payments_online_keyed" });
   });
 
-  it("migrates down and back up", async () => {
-    await migrate(db.url, "down");
+  it("migrates all the way down and back up", async () => {
+    await migrate(db.url, "down", Infinity);
     const gone = await db.pool.query(`SELECT to_regclass('public.payments') AS t`);
     expect(gone.rows[0].t).toBeNull();
     await migrate(db.url, "up");

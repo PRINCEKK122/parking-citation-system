@@ -16,7 +16,11 @@ describe.skipIf(!hasDatabase)("GET /api/lookup", () => {
   let deps: TestDeps;
   let app: ReturnType<typeof createApp>;
   beforeAll(async () => {
-    deps = await createTestDeps({ seedVehicles: 300 });
+    // Limits are raised here; the rate-limit tests below use the real ones.
+    deps = await createTestDeps({
+      seedVehicles: 300,
+      env: { LOOKUP_LIMIT_PER_MINUTE: "1000", LOOKUP_LIMIT_PER_DAY: "1000" },
+    });
     app = createApp(deps);
   });
   afterAll(() => deps?.close());
@@ -67,8 +71,27 @@ describe.skipIf(!hasDatabase)("GET /api/lookup", () => {
   });
 
   it.each([
+    ["A8C1234", "ABC1234", [1]], // 8 for B
+    ["ABC1Z34", "ABC1234", [4]], // Z for 2
+    ["ACB1234", "ABC1234", [1, 2]], // swapped
+    ["XYZ7B9", "XYZ789", [4]], // B for 8; plate in IL
+    ["RACEOO1", "RACE001", [4, 5]], // O for 0, twice
+  ])("suggests a near match for %s → %s", async (q, suggestion, changedPositions) => {
+    const res = await look(q, q === "XYZ7B9" ? "IL" : "MO");
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ outcome: "near_match", suggestion, changedPositions });
+    // No citations are sent until the resident confirms the suggestion.
+    expect(res.body.citations).toBeUndefined();
+  });
+
+  it("does not suggest a plate from another state", async () => {
+    expect((await look("A8C1234", "IL")).body.outcome).toBe("unknown_identifier");
+  });
+
+  it.each([
     [unknownVin(), undefined],
     ["QQQ999", "MO"],
+    ["AB", "MO"],
     ["ABC1234", "KS"],
     ["T99999999", undefined],
   ])("says unknown identifier for %s %s", async (q, state) => {
@@ -92,5 +115,40 @@ describe.skipIf(!hasDatabase)("GET /api/lookup", () => {
     expect((await request(app).get("/api/lookup")).body.error.code).toBe("validation_failed");
     const res = await request(app).get("/api/lookup").query({ q: "ABC1234", state: "ZZ" });
     expect(res.status).toBe(400);
+  });
+});
+
+describe.skipIf(!hasDatabase)("lookup rate limits", () => {
+  let deps: TestDeps;
+  let app: ReturnType<typeof createApp>;
+  beforeAll(async () => {
+    deps = await createTestDeps();
+    app = createApp(deps);
+  });
+  afterAll(() => deps?.close());
+
+  const from = (ip: string) =>
+    request(app).get("/api/lookup").query({ q: "QQQ999", state: "MO" }).set("X-Forwarded-For", ip);
+
+  it("returns 429 on the 11th lookup in a minute, with Retry-After", async () => {
+    for (let i = 1; i <= 10; i++) expect((await from("203.0.113.1")).status).toBe(200);
+    const res = await from("203.0.113.1");
+    expect(res.status).toBe(429);
+    expect(res.body.error.code).toBe("rate_limited");
+    expect(Number(res.headers["retry-after"])).toBeGreaterThan(0);
+    // Another client is not affected.
+    expect((await from("203.0.113.2")).status).toBe(200);
+  });
+
+  it("allows lookups again in the next minute, up to 100 a day", async () => {
+    const ip = "203.0.113.3";
+    const start = deps.now().getTime();
+    let ok = 0;
+    for (let minute = 0; minute < 11; minute++) {
+      deps.setNow(new Date(start + minute * 60_000));
+      for (let i = 0; i < 10; i++) if ((await from(ip)).status === 200) ok++;
+    }
+    expect(ok).toBe(100);
+    deps.setNow(new Date(start));
   });
 });
