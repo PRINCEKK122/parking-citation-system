@@ -10,6 +10,8 @@ export interface AppDeps {
   logger: Logger;
   pool: Pool;
   redis: Redis;
+  /** The clock. Tests pass a fixed or movable one, e.g. to land a late fee mid-checkout. */
+  now: () => Date;
 }
 
 export function createDeps(config: ApiConfig): AppDeps {
@@ -18,7 +20,7 @@ export function createDeps(config: ApiConfig): AppDeps {
   pool.on("error", (err) => logger.error({ err }, "idle database client error"));
   const redis = new Redis(config.REDIS_URL, { maxRetriesPerRequest: 2, lazyConnect: false });
   redis.on("error", (err) => logger.warn({ err: err.message }, "redis error"));
-  return { config, logger, pool, redis };
+  return { config, logger, pool, redis, now: () => new Date() };
 }
 
 export async function closeDeps(deps: AppDeps) {

@@ -3,6 +3,7 @@ import express from "express";
 import { pinoHttp } from "pino-http";
 import type { AppDeps } from "./deps.js";
 import { errorHandler, notFound } from "./http/errors.js";
+import { lookupRouter } from "./lookup/routes.js";
 
 const REQUEST_ID_HEADER = "X-Request-Id";
 const SAFE_REQUEST_ID = /^[\w.-]{1,64}$/;
@@ -57,6 +58,8 @@ export function createApp(deps: AppDeps) {
       checks,
     });
   });
+
+  app.use("/api", lookupRouter(deps));
 
   app.use(notFound);
   app.use(errorHandler);
