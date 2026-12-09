@@ -62,6 +62,25 @@ triggers `RATELIM`, `ERROR500` and the two simulated races; real rate limits and
 instead. If port 5173 is taken, run `npm run dev -- --port 5175` and set
 `WEB_ORIGIN=http://localhost:5175` for the API and gateway.
 
+## Production images
+
+`Dockerfile` has one target per service (`api`, `worker`, `gateway`, `web`), on pinned
+Node 24 LTS and Caddy Alpine images. The Node services run as the `node` user and Caddy
+runs as `caddy`. `compose.prod.yml` runs the whole system: Postgres, Redis, a one-shot
+`migrate` step, the API, worker and gateway, and Caddy as the only public entry point. Caddy
+serves the built web app and proxies `/api`, `/docs` and `/health` to the API. The only gateway
+route it exposes is `/gateway/v1/tokens`, which the browser uses to turn a card into a token.
+
+```bash
+cp .env.prod.example .env.prod   # then fill in the secrets
+docker compose -f compose.prod.yml --env-file .env.prod up -d --build --wait
+docker compose -f compose.prod.yml --env-file .env.prod run --rm api node dist/seed/cli.js
+```
+
+`PUBLIC_URL=https://<host>` gets a Let's Encrypt certificate automatically (ports 80 and 443
+must be open). For a local run, use `PUBLIC_URL=http://localhost:8088` and `HTTP_PORT=8088`.
+Compose refuses to start if a required secret is missing.
+
 ## Running the frontend without a backend
 
 With `VITE_USE_MOCKS=true` (used by the preview deploy and the e2e tests), a service worker in the browser
