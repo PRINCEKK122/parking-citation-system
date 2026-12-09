@@ -85,6 +85,24 @@ variable is unset, and with `NODE_ENV=production` the API, worker and gateway re
 a required variable is missing, a dev default or an `.env.example` placeholder. `/health`
 reports the deployed version.
 
+## Deploys
+
+The live site is https://parking-citation-pcs.northcentralus.cloudapp.azure.com, an Azure VM
+running `compose.prod.yml` from `/opt/pcs`. Every push to `main` that passes CI deploys itself
+(`.github/workflows/deploy.yml`):
+
+1. Build the `api`, `worker`, `gateway` and `web` images and push them to
+   `ghcr.io/princekk122/parking-citation-system/<service>`, tagged with the commit.
+2. SSH to the server with a key that may run only `deploy/pcs-deploy.sh`, installed there as
+   `/usr/local/bin/pcs-deploy`. The script checks out the commit, pulls its images, runs
+   migrations and restarts the services.
+3. Wait until `/health` reports the new commit.
+
+To redeploy by hand, use "Run workflow" on the Deploy workflow in the Actions tab. The workflow
+uses the repository secrets `DEPLOY_SSH_KEY` (private key) and `DEPLOY_KNOWN_HOSTS` (the server's
+host key), and the variable `DEPLOY_HOST`. After changing `deploy/pcs-deploy.sh`, install the new
+copy on the server: `sudo install -m 755 deploy/pcs-deploy.sh /usr/local/bin/pcs-deploy`.
+
 ## Running the frontend without a backend
 
 With `VITE_USE_MOCKS=true` (used by the preview deploy and the e2e tests), a service worker in the browser
