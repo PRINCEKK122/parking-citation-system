@@ -46,12 +46,12 @@ window.ui = SwaggerUIBundle({
 });
 `;
 
-export function docsRouter(deps: AppDeps) {
+export function docsRouter(_deps: AppDeps) {
   const router = Router();
-  const self = `http://localhost:${deps.config.API_PORT}`;
   router.use("/docs/ui", express.static(absolutePath(), { index: false, maxAge: "1h" }));
   router.get("/docs/openapi.json", (_req, res) => {
-    res.json(buildOpenApi(self));
+    // Relative: "Try it out" calls whatever origin served this page (the proxy in production).
+    res.json(buildOpenApi("/"));
   });
   router.get("/docs/init.js", (_req, res) => {
     res.type("application/javascript").send(INIT);

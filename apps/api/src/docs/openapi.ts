@@ -92,7 +92,8 @@ export const OPERATIONS: Record<string, Operation> = {
     tag: "Payments",
     summary: "Start an online payment (F2): exactly once per Idempotency-Key",
     description:
-      "Get a token first from the gateway: POST http://localhost:4100/v1/tokens with " +
+      "Get a token first from the gateway: POST /gateway/v1/tokens on the deployed site " +
+      "(http://localhost:4100/v1/tokens in development) with " +
       '{"number":"4242424242424242","expMonth":12,"expYear":2030,"cvc":"123"}. ' +
       "The same key and body replays the same payment; the same key with another body is 422.",
     parameters: [

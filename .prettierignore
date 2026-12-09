@@ -6,3 +6,5 @@ playwright-report
 mockServiceWorker.js
 # Written by the evaluation harnesses (npm run eval:m1 / eval:m2)
 results/*.json
+# Written by the ZAP baseline scan (results/zap/README.md)
+results/zap/zap-*
