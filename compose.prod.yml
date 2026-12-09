@@ -12,14 +12,21 @@ x-app-env: &app-env
   GATEWAY_URL: http://gateway:4100
   GATEWAY_API_KEY: ${GATEWAY_API_KEY:?set GATEWAY_API_KEY}
 
+# Rotate container logs so they cannot fill the disk: at most 3 x 10 MB per service.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
 x-node-service: &node-service
   restart: unless-stopped
   init: true
+  logging: *logging
 
 services:
   postgres:
     image: postgres:17.6-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: pcs
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
@@ -35,6 +42,7 @@ services:
   redis:
     image: redis:7.4-alpine
     restart: unless-stopped
+    logging: *logging
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redisdata:/data
@@ -60,6 +68,7 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
     restart: "no"
+    logging: *logging
 
   api:
     <<: *node-service
@@ -124,6 +133,7 @@ services:
     image: ${IMAGE_REGISTRY:-pcs}/web:${IMAGE_TAG:-latest}
     build: { context: ., target: web }
     restart: unless-stopped
+    logging: *logging
     environment:
       PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL}
     ports:
@@ -140,7 +150,24 @@ services:
     depends_on:
       api: { condition: service_healthy }
 
+  # Nightly pg_dump into the backups volume, keeping 7 (deploy/backup.sh; restore: README "Backups").
+  backup:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    logging: *logging
+    entrypoint: ["/bin/sh", "/backup.sh"]
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      BACKUP_HOUR: ${BACKUP_HOUR:-3}
+      BACKUP_KEEP: ${BACKUP_KEEP:-7}
+    volumes:
+      - ./deploy/backup.sh:/backup.sh:ro
+      - backups:/backups
+    depends_on:
+      postgres: { condition: service_healthy }
+
 volumes:
+  backups:
   pgdata:
   redisdata:
   caddy_data:
