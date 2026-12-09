@@ -38,7 +38,7 @@ npm run dev:services   # starts Postgres and Redis, waits until healthy
 npm run migrate        # creates the tables
 npm run seed           # loads synthetic data: 10k vehicles plus the demo records below
 npm run dev            # web app at http://localhost:5173
-npm run dev:api        # API at http://localhost:4000/health
+npm run dev:api        # API at http://localhost:4000/health; API docs (Swagger) at http://localhost:4000/docs
 npm run dev:gateway    # simulated card gateway at http://localhost:4100/health
 npm run dev:worker     # charge worker and reconciler
 ```

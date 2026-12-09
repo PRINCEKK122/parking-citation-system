@@ -7,6 +7,7 @@ import { enforcePolicy } from "./auth/policy.js";
 import { authRouter } from "./auth/routes.js";
 import { sessionMiddleware } from "./auth/session.js";
 import type { AppDeps } from "./deps.js";
+import { docsRouter } from "./docs/routes.js";
 import { errorHandler, notFound } from "./http/errors.js";
 import { lookupRouter } from "./lookup/routes.js";
 import { paymentsRouter } from "./payments/routes.js";
@@ -80,6 +81,9 @@ export function createApp(deps: AppDeps) {
     csrfProtection({
       webOrigin: deps.config.WEB_ORIGIN,
       secure: deps.config.NODE_ENV === "production",
+      // Swagger UI's "Try it out" posts from the API's own origin; allowed outside production.
+      extraOrigins:
+        deps.config.NODE_ENV === "production" ? [] : [`http://localhost:${deps.config.API_PORT}`],
     }),
   );
   app.use(sessionMiddleware(deps));
@@ -91,6 +95,7 @@ export function createApp(deps: AppDeps) {
   app.use("/api", paymentsRouter(deps));
   app.use("/api", staffRouter(deps));
   app.use("/api", webhooksRouter(deps));
+  app.use(docsRouter(deps));
 
   app.use(notFound);
   app.use(errorHandler);

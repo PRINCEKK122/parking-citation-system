@@ -29,8 +29,15 @@ function sameToken(a: string, b: string): boolean {
  * In addition, a request whose Origin header names another site is refused outright. The session
  * cookie is SameSite=Lax as a third layer. Webhooks are exempt: they carry an HMAC signature.
  */
-export function csrfProtection(opts: { webOrigin: string; secure: boolean }): RequestHandler {
-  const allowedOrigin = new URL(opts.webOrigin).origin;
+export function csrfProtection(opts: {
+  webOrigin: string;
+  secure: boolean;
+  /** Other trusted origins, e.g. the API's own /docs page in development. */
+  extraOrigins?: string[];
+}): RequestHandler {
+  const allowed = new Set(
+    [opts.webOrigin, ...(opts.extraOrigins ?? [])].map((o) => new URL(o).origin),
+  );
   return (req, res, next) => {
     let token = readCookie(req.headers.cookie, CSRF_COOKIE);
     if (!token || !/^[\w-]{43}$/.test(token)) {
@@ -52,7 +59,7 @@ export function csrfProtection(opts: { webOrigin: string; secure: boolean }): Re
     }
 
     const origin = req.headers.origin;
-    if (origin && origin !== allowedOrigin) {
+    if (origin && !allowed.has(origin)) {
       next(new HttpError(403, "forbidden", "Cross-site request refused."));
       return;
     }
