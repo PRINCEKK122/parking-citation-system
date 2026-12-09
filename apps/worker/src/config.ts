@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { assertProductionEnv } from "@pcs/shared/production-env";
 
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1).default("postgres://pcs:pcs_dev_password@localhost:5432/pcs"),
@@ -28,6 +29,14 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
 });
 
+/** In production these must be set explicitly: never a dev default or a placeholder. */
+const PRODUCTION_REQUIRED = [
+  "DATABASE_URL",
+  "REDIS_URL",
+  "GATEWAY_URL",
+  "GATEWAY_API_KEY",
+] as const;
+
 export type WorkerConfig = z.infer<typeof envSchema>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
@@ -35,5 +44,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
   if (!parsed.success) {
     throw new Error(`Invalid worker configuration: ${z.prettifyError(parsed.error)}`);
   }
+  assertProductionEnv("worker", env, PRODUCTION_REQUIRED);
   return parsed.data;
 }

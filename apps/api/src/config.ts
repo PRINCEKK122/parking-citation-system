@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { assertProductionEnv } from "@pcs/shared/production-env";
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -18,7 +19,20 @@ const envSchema = z.object({
   LOOKUP_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
   LOOKUP_LIMIT_PER_DAY: z.coerce.number().int().positive().default(100),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+  /** The deployed commit or tag, reported by /health (set by the deploy). */
+  APP_VERSION: z.string().min(1).default("dev"),
 });
+
+/** In production these must be set explicitly: never a dev default or a placeholder. */
+const PRODUCTION_REQUIRED = [
+  "DATABASE_URL",
+  "REDIS_URL",
+  "WEB_ORIGIN",
+  "SESSION_SECRET",
+  "GATEWAY_URL",
+  "GATEWAY_API_KEY",
+  "WEBHOOK_HMAC_SECRET",
+] as const;
 
 export type ApiConfig = z.infer<typeof envSchema>;
 
@@ -28,13 +42,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
   if (!parsed.success) {
     throw new Error(`Invalid API configuration: ${z.prettifyError(parsed.error)}`);
   }
-  const config = parsed.data;
-  if (config.NODE_ENV === "production") {
-    for (const key of ["SESSION_SECRET", "WEBHOOK_HMAC_SECRET", "GATEWAY_API_KEY"] as const) {
-      if (config[key].startsWith("dev-only") || config[key].startsWith("change-me")) {
-        throw new Error(`Invalid API configuration: set a real ${key} in production.`);
-      }
-    }
-  }
-  return config;
+  assertProductionEnv("API", { ...env, NODE_ENV: parsed.data.NODE_ENV }, PRODUCTION_REQUIRED);
+  return parsed.data;
 }

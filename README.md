@@ -62,6 +62,47 @@ triggers `RATELIM`, `ERROR500` and the two simulated races; real rate limits and
 instead. If port 5173 is taken, run `npm run dev -- --port 5175` and set
 `WEB_ORIGIN=http://localhost:5175` for the API and gateway.
 
+## Production images
+
+`Dockerfile` has one target per service (`api`, `worker`, `gateway`, `web`), on pinned
+Node 24 LTS and Caddy Alpine images. The Node services run as the `node` user and Caddy
+runs as `caddy`. `compose.prod.yml` runs the whole system: Postgres, Redis, a one-shot
+`migrate` step, the API, worker and gateway, and Caddy as the only public entry point. Caddy
+serves the built web app and proxies `/api`, `/docs` and `/health` to the API. The only gateway
+route it exposes is `/gateway/v1/tokens`, which the browser uses to turn a card into a token.
+
+```bash
+cp .env.prod.example .env.prod   # then fill in the secrets
+docker compose -f compose.prod.yml --env-file .env.prod up -d --build --wait
+docker compose -f compose.prod.yml --env-file .env.prod run --rm api node dist/seed/cli.js
+```
+
+`PUBLIC_URL=https://<host>` gets a Let's Encrypt certificate automatically (ports 80 and 443
+must be open). For a local run, use `PUBLIC_URL=http://localhost:8088` and `HTTP_PORT=8088`.
+Secrets live only in `.env.prod` on the server, created there with `openssl rand -hex 32`,
+and are never committed. Two guards stop a bad config: compose refuses to start if a required
+variable is unset, and with `NODE_ENV=production` the API, worker and gateway refuse to start if
+a required variable is missing, a dev default or an `.env.example` placeholder. `/health`
+reports the deployed version.
+
+## Deploys
+
+The live site is https://parking-citation-pcs.northcentralus.cloudapp.azure.com, an Azure VM
+running `compose.prod.yml` from `/opt/pcs`. Every push to `main` that passes CI deploys itself
+(`.github/workflows/deploy.yml`):
+
+1. Build the `api`, `worker`, `gateway` and `web` images and push them to
+   `ghcr.io/princekk122/parking-citation-system/<service>`, tagged with the commit.
+2. SSH to the server with a key that may run only `deploy/pcs-deploy.sh`, installed there as
+   `/usr/local/bin/pcs-deploy`. The script checks out the commit, pulls its images, runs
+   migrations and restarts the services.
+3. Wait until `/health` reports the new commit.
+
+To redeploy by hand, use "Run workflow" on the Deploy workflow in the Actions tab. The workflow
+uses the repository secrets `DEPLOY_SSH_KEY` (private key) and `DEPLOY_KNOWN_HOSTS` (the server's
+host key), and the variable `DEPLOY_HOST`. After changing `deploy/pcs-deploy.sh`, install the new
+copy on the server: `sudo install -m 755 deploy/pcs-deploy.sh /usr/local/bin/pcs-deploy`.
+
 ## Running the frontend without a backend
 
 With `VITE_USE_MOCKS=true` (used by the preview deploy and the e2e tests), a service worker in the browser
