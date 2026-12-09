@@ -27,5 +27,7 @@ describe("API docs", () => {
     const spec = await request(app).get("/docs/openapi.json");
     expect(spec.body.openapi).toBe("3.1.0");
     expect(spec.body.paths["/api/payments"].post.requestBody).toBeDefined();
+    // Relative, so "Try it out" works behind the proxy, not only on localhost.
+    expect(spec.body.servers).toEqual([{ url: "/" }]);
   });
 });
