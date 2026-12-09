@@ -4,12 +4,13 @@ Each evaluation writes a summary JSON, which is committed, and a CSV with one ro
 run. The CSVs are regenerated on every run and are gitignored. Run the evaluations against the
 local Postgres and Redis (`npm run dev:services`). Neither needs the app servers running.
 
-| File              | Command           | What it is                                         |
-| ----------------- | ----------------- | -------------------------------------------------- |
-| `m1-summary.json` | `npm run eval:m1` | M1 lookup recovery: the reported numbers           |
-| `m1-queries.csv`  | `npm run eval:m1` | M1: every query, its outcome, verdict and timings  |
-| `m2-summary.json` | `npm run eval:m2` | M2 payments under faults: per scenario and per run |
-| `m2-runs.csv`     | `npm run eval:m2` | M2: one row per scenario × seed                    |
+| File              | Command             | What it is                                                  |
+| ----------------- | ------------------- | ----------------------------------------------------------- |
+| `m1-summary.json` | `npm run eval:m1`   | M1 lookup recovery: the reported numbers                    |
+| `m1-queries.csv`  | `npm run eval:m1`   | M1: every query, its outcome, verdict and timings           |
+| `m2-summary.json` | `npm run eval:m2`   | M2 payments under faults: per scenario and per run          |
+| `m2-runs.csv`     | `npm run eval:m2`   | M2: one row per scenario × seed                             |
+| `zap/`            | see `zap/README.md` | S3-06 security scan: ZAP baseline reports and every finding |
 
 ## M1: lookup recovery (`apps/api/src/eval/m1.ts`)
 
