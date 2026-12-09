@@ -4,3 +4,5 @@ node_modules
 package-lock.json
 playwright-report
 mockServiceWorker.js
+# Written by the evaluation harnesses (npm run eval:m1 / eval:m2)
+results/*.json
