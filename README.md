@@ -14,18 +14,20 @@ All data is synthetic and all cards are test cards. Not affiliated with any city
 
 ## Repository layout
 
-| Path              | What it is                                                             |
-| ----------------- | ---------------------------------------------------------------------- |
-| `apps/web`        | React + TypeScript frontend (Vite)                                     |
-| `apps/api`        | REST API (Express): lookup, payments, auth, staff                      |
-| `apps/worker`     | BullMQ charge worker and reconciler                                    |
-| `apps/gateway`    | Simulated payment gateway with fault injection                         |
-| `packages/shared` | Zod schemas and types shared by web and API (one source of validation) |
+| Path                | What it is                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
+| `apps/web`          | React + TypeScript frontend (Vite)                                                                |
+| `apps/api`          | REST API (Express): lookup, payments, auth, staff                                                 |
+| `apps/worker`       | BullMQ charge worker and reconciler                                                               |
+| `apps/gateway`      | Simulated payment gateway with fault injection                                                    |
+| `packages/shared`   | Zod schemas and types shared by web and API (one source of validation)                            |
+| `packages/payments` | Server-side payment pipeline: gateway client, the processing → terminal transition, charge worker |
 
 ## Requirements
 
 - Node.js 24 LTS (see `.nvmrc`; 22 also works)
-- Docker, for Postgres 17 and Redis 7
+- Docker, for Postgres 17 and Redis 7. If a local Postgres already uses port 5432, set
+  `POSTGRES_PORT` (for example 5433) in `.env` and use the same port in `DATABASE_URL`.
 
 ## Getting started
 
@@ -33,13 +35,36 @@ All data is synthetic and all cards are test cards. Not affiliated with any city
 cp .env.example .env
 npm install
 npm run dev:services   # starts Postgres and Redis, waits until healthy
+npm run migrate        # creates the tables
+npm run seed           # loads synthetic data: 10k vehicles plus the demo records below
 npm run dev            # web app at http://localhost:5173
-npm run dev:api        # API at http://localhost:4000/health
+npm run dev:api        # API at http://localhost:4000/health; API docs (Swagger) at http://localhost:4000/docs
+npm run dev:gateway    # simulated card gateway at http://localhost:4100/health
+npm run dev:worker     # charge worker and reconciler
 ```
+
+## Running the whole system locally
+
+With `VITE_USE_MOCKS=false` (the default in `.env.example`), the web app talks to the real
+services. Start Postgres and Redis, migrate and seed, then run the API, gateway, worker and web
+app (one terminal each, or with your process manager of choice):
+
+```bash
+npm run dev:services && npm run seed
+npm run dev:api
+npm run dev:gateway
+npm run dev:worker
+npm run dev            # http://localhost:5173; /api is proxied to the API
+```
+
+The seed contains the same demo records as the mocks (table below), except the mock-only
+triggers `RATELIM`, `ERROR500` and the two simulated races; real rate limits and races apply
+instead. If port 5173 is taken, run `npm run dev -- --port 5175` and set
+`WEB_ORIGIN=http://localhost:5175` for the API and gateway.
 
 ## Running the frontend without a backend
 
-With `VITE_USE_MOCKS=true` (the default in `.env.example`), a service worker in the browser
+With `VITE_USE_MOCKS=true` (used by the preview deploy and the e2e tests), a service worker in the browser
 answers every `/api` and gateway call from synthetic data, so the whole UI works with no API,
 database or gateway running. The footer says when mocks are on. The handlers live in
 `apps/web/src/mocks/` and the tests check every mocked response against the shared schemas.
@@ -67,6 +92,19 @@ paid online, so the staff console won't offer to record a payment for it. To see
 story US3, search `T00050001` in the staff console and record a check: the mock pays it online at
 that moment, as if a resident beat the clerk to it.
 
+## Simulated gateway
+
+`apps/gateway` stands in for a card processor. The browser turns a test card into a token at
+`POST /v1/tokens`; the server charges the token at `POST /v1/charges` with the payment id as
+`Idempotency-Key`, so retrying a charge never charges twice. Charges, the ledger and the admin
+endpoints need `Authorization: Bearer $GATEWAY_API_KEY`. Results arrive as signed webhooks
+(`Gateway-Signature: t=…,v1=…`, HMAC-SHA256 with `WEBHOOK_HMAC_SECRET`).
+
+For evaluation M2, `GATEWAY_FAULT_RATE` (0 to 1) and `GATEWAY_SEED` inject seeded faults into
+charge requests: delays, 500s with and without a charge behind them, timeouts, and duplicate or
+out-of-order webhooks. `POST /v1/admin/config` changes the rate, seed or a forced fault at run
+time; `GET /v1/admin/stats` counts faults by kind; `GET /v1/ledger` lists every charge.
+
 ## Preview deploy (frontend with mock data)
 
 `netlify.toml` builds `apps/web` with the mock API on, so the whole UI runs as a static site with
@@ -74,15 +112,36 @@ no backend. To set it up once: in Netlify, choose **Add new site → Import an e
 pick this GitHub repository, and keep the settings it reads from `netlify.toml`. Every push to
 `main` then redeploys. The end-to-end tests run against the same build settings.
 
+## Where each planned test lives
+
+| Test | What it checks                                                        | File                                                       |
+| ---- | --------------------------------------------------------------------- | ---------------------------------------------------------- |
+| T1   | Lookup to receipt on the full stack (real API, gateway, worker)       | `apps/web/e2e-full/t1-lookup-to-receipt.spec.ts`           |
+| T2   | Five lookup outcomes, near match, rate limits                         | `apps/api/src/lookup/lookup.test.ts`, `distance.test.ts`   |
+| T3   | State picker matches abbreviations first                              | `apps/web/e2e/t3-state-picker.spec.ts`                     |
+| T4   | A declined card keeps the form                                        | `apps/web/e2e/t4-declined-card.spec.ts`                    |
+| T5   | 10 concurrent same-key payments: one payment, one charge              | `apps/api/src/payments/payments.test.ts`, `worker.test.ts` |
+| T6   | Online and staff payment race: one 2xx, one 409                       | `apps/api/src/staff/staff.test.ts`                         |
+| T7   | Worker dies after charging: payment succeeds, one charge              | `apps/api/src/payments/reconciler.test.ts`                 |
+| T8   | Every route against every role, generated from the policy table       | `apps/api/src/auth/policy.test.ts`                         |
+| T9   | Bad webhook signature: 401, no change; replayed event: 200, no change | `apps/api/src/webhooks/webhooks.test.ts`                   |
+
+API integration tests each create a throwaway Postgres database and a Redis key prefix, so
+they run in parallel and never touch development data. They need `npm run dev:services`; without
+`DATABASE_URL` they are skipped. `npm run e2e:full` runs T1 on its own ports and its own
+`pcs_e2e` database.
+
 ## Scripts
 
-| Command                 | Does                                                                                                               |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `npm run check`         | Format check, lint, typecheck and tests (as CI)                                                                    |
-| `npm run build`         | Builds every workspace                                                                                             |
-| `npm test`              | Unit tests in every workspace                                                                                      |
-| `npm run e2e`           | Playwright end-to-end tests (T3, T4) on a production build with mocks; first run `npx playwright install chromium` |
-| `npm run format`        | Rewrites files with Prettier                                                                                       |
-| `npm run stop:services` | Stops Postgres and Redis (data volumes are kept)                                                                   |
+| Command                     | Does                                                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`             | Format check, lint, typecheck and tests (as CI)                                                                                       |
+| `npm run build`             | Builds every workspace                                                                                                                |
+| `npm test`                  | Unit tests in every workspace                                                                                                         |
+| `npm run e2e`               | Playwright end-to-end tests (T3, T4) on a production build with mocks; first run `npx playwright install chromium`                    |
+| `npm run format`            | Rewrites files with Prettier                                                                                                          |
+| `npm run seed -- --seed 42` | Migrates, then replaces all data with a seeded synthetic set. Same seed and `--anchor` date (default: today, UTC) give identical data |
+| `npm run migrate`           | Applies database migrations (`apps/api/migrations`); `npm run migrate:down` rolls back the last one                                   |
+| `npm run stop:services`     | Stops Postgres and Redis (data volumes are kept)                                                                                      |
 
 CI runs the same checks plus the build on every push to `main` and on pull requests.

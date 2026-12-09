@@ -45,8 +45,38 @@ export class ApiRequestError extends Error {
   }
 }
 
+/**
+ * CSRF (double-submit): the API sets a readable pcs_csrf cookie, and every unsafe /api request
+ * echoes it in X-CSRF-Token. Another site can make the browser send the cookie but cannot read
+ * it. The token is never sent to the gateway.
+ */
+const CSRF_COOKIE = "pcs_csrf";
+const CSRF_HEADER = "X-CSRF-Token";
+
+function readCsrfCookie(): string | undefined {
+  for (const part of document.cookie.split(";")) {
+    const [name, ...rest] = part.trim().split("=");
+    if (name === CSRF_COOKIE) return decodeURIComponent(rest.join("="));
+  }
+  return undefined;
+}
+
+/** The token, fetching the cookie first if this page has not talked to the API yet. */
+async function csrfToken(): Promise<string | undefined> {
+  const existing = readCsrfCookie();
+  if (existing) return existing;
+  try {
+    await fetch(apiUrl("/api/auth/csrf"), { credentials: "same-origin" });
+  } catch {
+    return undefined; // the real request will fail and report the network error
+  }
+  return readCsrfCookie();
+}
+
 interface RequestOptions {
   method?: "GET" | "POST" | "DELETE";
+  /** Send the CSRF token (unsafe requests to our API; never the gateway). */
+  csrf?: boolean;
   body?: unknown;
   headers?: Record<string, string>;
   /** Non-2xx statuses whose body is a normal response, e.g. 422 from lookup. */
@@ -61,6 +91,8 @@ function apiUrl(path: string): string {
 }
 
 async function send(url: string, opts: RequestOptions): Promise<Response> {
+  const unsafe = (opts.method ?? "GET") !== "GET";
+  const token = opts.csrf && unsafe ? await csrfToken() : undefined;
   try {
     return await fetch(url, {
       method: opts.method ?? "GET",
@@ -68,6 +100,7 @@ async function send(url: string, opts: RequestOptions): Promise<Response> {
       headers: {
         Accept: "application/json",
         ...(opts.body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { [CSRF_HEADER]: token } : {}),
         ...opts.headers,
       },
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
@@ -96,7 +129,7 @@ async function request<S extends z.ZodType>(
   schema: S,
   opts: RequestOptions = {},
 ): Promise<z.infer<S>> {
-  const res = await send(apiUrl(path), opts);
+  const res = await send(apiUrl(path), { csrf: true, ...opts });
   const json = await readJson(res);
 
   if (!res.ok && !opts.alsoOk?.includes(res.status)) {
@@ -184,7 +217,7 @@ export const register = (body: RegisterRequest) =>
   request("/api/auth/register", sessionResponseSchema, { method: "POST", body });
 
 export async function signOut(): Promise<void> {
-  const res = await send(apiUrl("/api/auth/sign-out"), { method: "POST" });
+  const res = await send(apiUrl("/api/auth/sign-out"), { method: "POST", csrf: true });
   if (!res.ok) throw new ApiRequestError(res.status, "bad_response", "Could not sign out.");
 }
 

@@ -1,6 +1,6 @@
 import { redirect, useRouteLoaderData, type ShouldRevalidateFunction } from "react-router";
 import type { SessionUser, UserRole } from "@pcs/shared";
-import { getSession } from "./api/client.js";
+import { ApiRequestError, getSession } from "./api/client.js";
 
 export const ROOT_ROUTE_ID = "root";
 
@@ -50,4 +50,17 @@ export async function requireRole(request: Request, role: UserRole): Promise<Ses
   }
   if (user.role !== role) throw redirect(homeFor(user.role));
   return user;
+}
+
+/**
+ * For actions: if the session ended between loading the page and submitting it (the API says
+ * 401), send the person to sign in and back here, instead of showing "try again".
+ */
+export function redirectIfSignedOut(e: unknown, request: Request): void {
+  if (e instanceof ApiRequestError && e.status === 401) {
+    const here = new URL(request.url);
+    throw redirect(
+      `/sign-in?${new URLSearchParams({ next: here.pathname + here.search }).toString()}`,
+    );
+  }
 }

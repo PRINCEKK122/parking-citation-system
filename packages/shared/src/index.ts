@@ -7,3 +7,4 @@ export * from "./staff.js";
 export * from "./account.js";
 export * from "./gateway.js";
 export * from "./errors.js";
+export * from "./jobs.js";

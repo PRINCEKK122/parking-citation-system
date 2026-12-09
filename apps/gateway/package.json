@@ -12,9 +12,17 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "@pcs/shared": "^0.1.0",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/express": "^5.0.6"
+    "@types/express": "^5.0.6",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2"
+  },
+  "exports": {
+    ".": "./src/app.ts",
+    "./config": "./src/config.ts"
   }
 }

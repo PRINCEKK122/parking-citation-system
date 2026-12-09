@@ -12,7 +12,7 @@ import {
   recordStaffPayment,
   voidPayment,
 } from "../../api/client.js";
-import { requireRole } from "../../session.js";
+import { redirectIfSignedOut, requireRole } from "../../session.js";
 
 export interface StaffData {
   user: SessionUser;
@@ -81,6 +81,7 @@ export async function staffAction({ request }: ActionFunctionArgs): Promise<Staf
       await voidPayment(paymentId, parsed.data);
       return { intent: "void", ok: true, paymentId };
     } catch (e) {
+      redirectIfSignedOut(e, request);
       if (!(e instanceof ApiRequestError)) throw e;
       return {
         intent: "void",
@@ -109,6 +110,7 @@ export async function staffAction({ request }: ActionFunctionArgs): Promise<Staf
     await recordStaffPayment(parsed.data);
     return { intent: "record", ok: true, channel: parsed.data.channel };
   } catch (e) {
+    redirectIfSignedOut(e, request);
     if (!(e instanceof ApiRequestError)) throw e;
     if (e.code === "citation_not_payable")
       return { intent: "record", ok: false, conflict: true, values };

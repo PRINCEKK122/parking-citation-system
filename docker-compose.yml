@@ -7,7 +7,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pcs_dev_password}
       POSTGRES_DB: ${POSTGRES_DB:-pcs}
     ports:
-      - "5432:5432"
+      # Host port; set POSTGRES_PORT if a local Postgres already uses 5432
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
