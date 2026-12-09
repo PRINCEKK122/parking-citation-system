@@ -1,6 +1,6 @@
 {
   "evaluation": "M2 payments under faults",
-  "generatedAt": "2026-12-09T06:00:45.783Z",
+  "generatedAt": "2026-12-09T15:29:31.882Z",
   "setup": {
     "citationsPerRun": 500,
     "sameKeySubmissions": 5,
@@ -36,8 +36,8 @@
     },
     "p95TimeToFinalAt10PercentFaultsMs": {
       "target": "<= 10000",
-      "actual": 12096,
-      "met": false
+      "actual": 8021,
+      "met": true
     }
   },
   "byScenario": [
@@ -55,11 +55,11 @@
         "I2": 0,
         "I3": 0
       },
-      "payments": 1745,
-      "succeeded": 1483,
-      "failed": 262,
-      "worstP95TimeToFinalMs": 8060,
-      "worstP95ExcludingSlowCardMs": 259
+      "payments": 1746,
+      "succeeded": 1478,
+      "failed": 268,
+      "worstP95TimeToFinalMs": 8022,
+      "worstP95ExcludingSlowCardMs": 248
     },
     {
       "scenario": "faults-10",
@@ -75,11 +75,11 @@
         "I2": 0,
         "I3": 0
       },
-      "payments": 1635,
-      "succeeded": 1381,
-      "failed": 254,
-      "worstP95TimeToFinalMs": 12096,
-      "worstP95ExcludingSlowCardMs": 12000
+      "payments": 1738,
+      "succeeded": 1476,
+      "failed": 262,
+      "worstP95TimeToFinalMs": 8021,
+      "worstP95ExcludingSlowCardMs": 288
     },
     {
       "scenario": "faults-30",
@@ -95,11 +95,11 @@
         "I2": 0,
         "I3": 0
       },
-      "payments": 1604,
-      "succeeded": 1353,
-      "failed": 251,
-      "worstP95TimeToFinalMs": 38557,
-      "worstP95ExcludingSlowCardMs": 37941
+      "payments": 1641,
+      "succeeded": 1391,
+      "failed": 250,
+      "worstP95TimeToFinalMs": 8092,
+      "worstP95ExcludingSlowCardMs": 4655
     },
     {
       "scenario": "faults-10-kills",
@@ -115,11 +115,11 @@
         "I2": 0,
         "I3": 0
       },
-      "payments": 1634,
-      "succeeded": 1379,
-      "failed": 255,
-      "worstP95TimeToFinalMs": 8075,
-      "worstP95ExcludingSlowCardMs": 4343
+      "payments": 1689,
+      "succeeded": 1431,
+      "failed": 258,
+      "worstP95TimeToFinalMs": 8050,
+      "worstP95ExcludingSlowCardMs": 995
     }
   ],
   "runs": [
@@ -131,16 +131,16 @@
       "citations": 500,
       "submissions": 3500,
       "statusCounts": {
-        "same_key:202": 2495,
-        "competing:409": 955,
-        "competing:202": 45,
-        "same_key:409": 5
+        "same_key:202": 2490,
+        "competing:409": 954,
+        "competing:202": 46,
+        "same_key:409": 10
       },
       "payments": 572,
-      "succeeded": 496,
-      "failed": 76,
+      "succeeded": 494,
+      "failed": 78,
       "failureReasons": {
-        "card_declined": 76
+        "card_declined": 78
       },
       "stillOpen": 0,
       "ledgerCharges": 544,
@@ -153,16 +153,16 @@
         "charges": 544
       },
       "workerKills": 0,
-      "loadSeconds": 6.5,
-      "settleSeconds": 8.1,
+      "loadSeconds": 6.3,
+      "settleSeconds": 8,
       "timeToFinalMs": {
         "p50": 131,
-        "p95": 8032,
-        "max": 8276
+        "p95": 8019,
+        "max": 8262
       },
       "timeToFinalMsExcludingSlowCard": {
-        "p50": 126,
-        "p95": 239
+        "p50": 124,
+        "p95": 248
       },
       "violations": {
         "I1": 0,
@@ -179,38 +179,38 @@
       "citations": 500,
       "submissions": 3500,
       "statusCounts": {
-        "same_key:202": 2495,
-        "competing:409": 953,
-        "competing:202": 47,
-        "same_key:409": 5
+        "same_key:202": 2490,
+        "competing:409": 954,
+        "competing:202": 46,
+        "same_key:409": 10
       },
-      "payments": 576,
-      "succeeded": 497,
-      "failed": 79,
+      "payments": 574,
+      "succeeded": 492,
+      "failed": 82,
       "failureReasons": {
-        "card_declined": 79
+        "card_declined": 82
       },
       "stillOpen": 0,
-      "ledgerCharges": 546,
+      "ledgerCharges": 544,
       "gatewayFaults": {
-        "requests": 546,
+        "requests": 544,
         "faults": 0,
         "byKind": {},
         "rate": 0,
         "forced": null,
-        "charges": 546
+        "charges": 544
       },
       "workerKills": 0,
-      "loadSeconds": 5.7,
+      "loadSeconds": 6.5,
       "settleSeconds": 8,
       "timeToFinalMs": {
-        "p50": 113,
-        "p95": 256,
-        "max": 8266
+        "p50": 132,
+        "p95": 277,
+        "max": 8257
       },
       "timeToFinalMsExcludingSlowCard": {
-        "p50": 110,
-        "p95": 210
+        "p50": 127,
+        "p95": 247
       },
       "violations": {
         "I1": 0,
@@ -227,38 +227,38 @@
       "citations": 500,
       "submissions": 3500,
       "statusCounts": {
-        "same_key:202": 2487,
-        "competing:409": 932,
-        "competing:202": 68,
-        "same_key:409": 13
+        "same_key:202": 2494,
+        "competing:409": 931,
+        "competing:202": 69,
+        "same_key:409": 6
       },
-      "payments": 597,
-      "succeeded": 490,
-      "failed": 107,
+      "payments": 600,
+      "succeeded": 492,
+      "failed": 108,
       "failureReasons": {
-        "card_declined": 107
+        "card_declined": 108
       },
       "stillOpen": 0,
-      "ledgerCharges": 566,
+      "ledgerCharges": 569,
       "gatewayFaults": {
-        "requests": 566,
+        "requests": 569,
         "faults": 0,
         "byKind": {},
         "rate": 0,
         "forced": null,
-        "charges": 566
+        "charges": 569
       },
       "workerKills": 0,
-      "loadSeconds": 6.6,
+      "loadSeconds": 6.4,
       "settleSeconds": 8,
       "timeToFinalMs": {
-        "p50": 134,
-        "p95": 8060,
-        "max": 8295
+        "p50": 131,
+        "p95": 8022,
+        "max": 8286
       },
       "timeToFinalMsExcludingSlowCard": {
         "p50": 126,
-        "p95": 259
+        "p95": 246
       },
       "violations": {
         "I1": 0,
@@ -275,45 +275,45 @@
       "citations": 500,
       "submissions": 3500,
       "statusCounts": {
-        "same_key:202": 2489,
-        "competing:409": 988,
-        "competing:202": 12,
-        "same_key:409": 11
+        "same_key:202": 2497,
+        "competing:409": 958,
+        "competing:202": 42,
+        "same_key:409": 3
       },
-      "payments": 538,
-      "succeeded": 465,
-      "failed": 73,
+      "payments": 570,
+      "succeeded": 495,
+      "failed": 75,
       "failureReasons": {
-        "card_declined": 73
+        "card_declined": 75
       },
       "stillOpen": 0,
-      "ledgerCharges": 510,
+      "ledgerCharges": 542,
       "gatewayFaults": {
-        "requests": 525,
-        "faults": 71,
+        "requests": 559,
+        "faults": 73,
         "byKind": {
           "timeout": 17,
           "error_after_charge": 12,
-          "out_of_order_webhook": 10,
+          "out_of_order_webhook": 11,
           "duplicate_webhook": 9,
           "error_500": 15,
-          "delay": 8
+          "delay": 9
         },
         "rate": 0.1,
         "forced": null,
-        "charges": 510
+        "charges": 542
       },
       "workerKills": 0,
-      "loadSeconds": 6.5,
-      "settleSeconds": 20.1,
+      "loadSeconds": 6.6,
+      "settleSeconds": 8,
       "timeToFinalMs": {
-        "p50": 2620,
-        "p95": 12096,
-        "max": 20097
+        "p50": 148,
+        "p95": 8021,
+        "max": 9109
       },
       "timeToFinalMsExcludingSlowCard": {
-        "p50": 2560,
-        "p95": 12000
+        "p50": 140,
+        "p95": 282
       },
       "violations": {
         "I1": 0,
@@ -331,44 +331,44 @@
       "submissions": 3500,
       "statusCounts": {
         "same_key:202": 2495,
-        "competing:409": 982,
-        "competing:202": 18,
+        "competing:409": 954,
+        "competing:202": 46,
         "same_key:409": 5
       },
-      "payments": 547,
-      "succeeded": 468,
-      "failed": 79,
+      "payments": 575,
+      "succeeded": 495,
+      "failed": 80,
       "failureReasons": {
-        "card_declined": 79
+        "card_declined": 80
       },
       "stillOpen": 0,
-      "ledgerCharges": 517,
+      "ledgerCharges": 545,
       "gatewayFaults": {
-        "requests": 524,
-        "faults": 62,
+        "requests": 555,
+        "faults": 66,
         "byKind": {
-          "out_of_order_webhook": 15,
+          "out_of_order_webhook": 16,
           "delay": 8,
           "timeout": 7,
           "duplicate_webhook": 18,
-          "error_500": 7,
-          "error_after_charge": 7
+          "error_500": 9,
+          "error_after_charge": 8
         },
         "rate": 0.1,
         "forced": null,
-        "charges": 517
+        "charges": 545
       },
       "workerKills": 0,
-      "loadSeconds": 6.6,
-      "settleSeconds": 13.1,
+      "loadSeconds": 6.8,
+      "settleSeconds": 8,
       "timeToFinalMs": {
-        "p50": 1684,
-        "p95": 5632,
-        "max": 14792
+        "p50": 154,
+        "p95": 3686,
+        "max": 8310
       },
       "timeToFinalMsExcludingSlowCard": {
-        "p50": 1640,
-        "p95": 4808
+        "p50": 146,
+        "p95": 288
       },
       "violations": {
         "I1": 0,
@@ -385,45 +385,44 @@
       "citations": 500,
       "submissions": 3500,
       "statusCounts": {
-        "same_key:202": 2490,
-        "competing:409": 979,
-        "competing:202": 21,
-        "same_key:409": 10
+        "same_key:202": 2500,
+        "competing:409": 938,
+        "competing:202": 62
       },
-      "payments": 550,
-      "succeeded": 448,
-      "failed": 102,
+      "payments": 593,
+      "succeeded": 486,
+      "failed": 107,
       "failureReasons": {
-        "card_declined": 102
+        "card_declined": 107
       },
       "stillOpen": 0,
-      "ledgerCharges": 519,
+      "ledgerCharges": 562,
       "gatewayFaults": {
-        "requests": 529,
-        "faults": 53,
+        "requests": 572,
+        "faults": 58,
         "byKind": {
-          "error_after_charge": 10,
-          "duplicate_webhook": 7,
-          "out_of_order_webhook": 9,
+          "error_after_charge": 11,
+          "duplicate_webhook": 8,
+          "out_of_order_webhook": 12,
           "delay": 11,
           "timeout": 6,
           "error_500": 10
         },
         "rate": 0.1,
         "forced": null,
-        "charges": 519
+        "charges": 562
       },
       "workerKills": 0,
-      "loadSeconds": 6.6,
-      "settleSeconds": 10.1,
+      "loadSeconds": 6.7,
+      "settleSeconds": 9.1,
       "timeToFinalMs": {
-        "p50": 365,
-        "p95": 5018,
-        "max": 10554
+        "p50": 150,
+        "p95": 3969,
+        "max": 9172
       },
       "timeToFinalMsExcludingSlowCard": {
-        "p50": 308,
-        "p95": 2519
+        "p50": 142,
+        "p95": 282
       },
       "violations": {
         "I1": 0,
@@ -440,21 +439,21 @@
       "citations": 500,
       "submissions": 3500,
       "statusCounts": {
-        "same_key:202": 2490,
-        "competing:409": 998,
-        "same_key:409": 10,
-        "competing:202": 2
+        "same_key:202": 2485,
+        "competing:409": 990,
+        "competing:202": 10,
+        "same_key:409": 15
       },
-      "payments": 528,
-      "succeeded": 456,
-      "failed": 72,
+      "payments": 535,
+      "succeeded": 464,
+      "failed": 71,
       "failureReasons": {
-        "card_declined": 72
+        "card_declined": 71
       },
       "stillOpen": 0,
-      "ledgerCharges": 500,
+      "ledgerCharges": 507,
       "gatewayFaults": {
-        "requests": 529,
+        "requests": 536,
         "faults": 166,
         "byKind": {
           "timeout": 32,
@@ -466,19 +465,19 @@
         },
         "rate": 0.3,
         "forced": null,
-        "charges": 500
+        "charges": 507
       },
       "workerKills": 0,
-      "loadSeconds": 6.4,
-      "settleSeconds": 46.3,
+      "loadSeconds": 6.5,
+      "settleSeconds": 15.1,
       "timeToFinalMs": {
-        "p50": 20682,
-        "p95": 38557,
-        "max": 45942
+        "p50": 2885,
+        "p95": 8092,
+        "max": 16506
       },
       "timeToFinalMsExcludingSlowCard": {
-        "p50": 20679,
-        "p95": 37941
+        "p50": 2788,
+        "p95": 4655
       },
       "violations": {
         "I1": 0,
@@ -495,45 +494,45 @@
       "citations": 500,
       "submissions": 3500,
       "statusCounts": {
-        "same_key:202": 2495,
-        "competing:409": 996,
-        "competing:202": 4,
-        "same_key:409": 5
+        "same_key:202": 2490,
+        "competing:409": 982,
+        "competing:202": 18,
+        "same_key:409": 10
       },
-      "payments": 533,
-      "succeeded": 455,
-      "failed": 78,
+      "payments": 546,
+      "succeeded": 469,
+      "failed": 77,
       "failureReasons": {
-        "card_declined": 78
+        "card_declined": 77
       },
       "stillOpen": 0,
-      "ledgerCharges": 503,
+      "ledgerCharges": 516,
       "gatewayFaults": {
-        "requests": 524,
-        "faults": 164,
+        "requests": 537,
+        "faults": 168,
         "byKind": {
           "timeout": 32,
-          "duplicate_webhook": 33,
+          "duplicate_webhook": 34,
           "error_after_charge": 20,
-          "out_of_order_webhook": 30,
-          "delay": 28,
+          "out_of_order_webhook": 32,
+          "delay": 29,
           "error_500": 21
         },
         "rate": 0.3,
         "forced": null,
-        "charges": 503
+        "charges": 516
       },
       "workerKills": 0,
-      "loadSeconds": 6.2,
-      "settleSeconds": 46.3,
+      "loadSeconds": 6.6,
+      "settleSeconds": 12.1,
       "timeToFinalMs": {
-        "p50": 15699,
-        "p95": 34238,
-        "max": 50891
+        "p50": 2101,
+        "p95": 6227,
+        "max": 11853
       },
       "timeToFinalMsExcludingSlowCard": {
-        "p50": 15619,
-        "p95": 33146
+        "p50": 2010,
+        "p95": 4362
       },
       "violations": {
         "I1": 0,
@@ -551,44 +550,44 @@
       "submissions": 3500,
       "statusCounts": {
         "same_key:202": 2495,
-        "competing:409": 987,
-        "competing:202": 13,
+        "competing:409": 970,
+        "competing:202": 30,
         "same_key:409": 5
       },
-      "payments": 543,
-      "succeeded": 442,
-      "failed": 101,
+      "payments": 560,
+      "succeeded": 458,
+      "failed": 102,
       "failureReasons": {
-        "card_declined": 101
+        "card_declined": 102
       },
       "stillOpen": 0,
-      "ledgerCharges": 512,
+      "ledgerCharges": 529,
       "gatewayFaults": {
-        "requests": 535,
-        "faults": 149,
+        "requests": 554,
+        "faults": 153,
         "byKind": {
           "error_after_charge": 24,
-          "duplicate_webhook": 23,
-          "error_500": 22,
+          "duplicate_webhook": 25,
+          "error_500": 23,
           "delay": 25,
           "out_of_order_webhook": 31,
-          "timeout": 24
+          "timeout": 25
         },
         "rate": 0.3,
         "forced": null,
-        "charges": 512
+        "charges": 529
       },
       "workerKills": 0,
       "loadSeconds": 6.5,
-      "settleSeconds": 34.2,
+      "settleSeconds": 10.1,
       "timeToFinalMs": {
-        "p50": 7628,
-        "p95": 26256,
-        "max": 34126
+        "p50": 266,
+        "p95": 4816,
+        "max": 10990
       },
       "timeToFinalMsExcludingSlowCard": {
-        "p50": 7528,
-        "p95": 26237
+        "p50": 256,
+        "p95": 2441
       },
       "violations": {
         "I1": 0,
@@ -605,45 +604,45 @@
       "citations": 500,
       "submissions": 3500,
       "statusCounts": {
-        "same_key:202": 2485,
-        "competing:409": 988,
-        "same_key:409": 15,
-        "competing:202": 12
+        "same_key:202": 2490,
+        "competing:409": 973,
+        "same_key:409": 10,
+        "competing:202": 27
       },
-      "payments": 537,
-      "succeeded": 463,
-      "failed": 74,
+      "payments": 553,
+      "succeeded": 478,
+      "failed": 75,
       "failureReasons": {
-        "card_declined": 74
+        "card_declined": 75
       },
       "stillOpen": 0,
-      "ledgerCharges": 509,
+      "ledgerCharges": 525,
       "gatewayFaults": {
-        "requests": 524,
-        "faults": 70,
+        "requests": 540,
+        "faults": 73,
         "byKind": {
-          "timeout": 16,
+          "timeout": 17,
           "error_after_charge": 12,
-          "out_of_order_webhook": 10,
+          "out_of_order_webhook": 11,
           "duplicate_webhook": 9,
           "error_500": 15,
-          "delay": 8
+          "delay": 9
         },
         "rate": 0.1,
         "forced": null,
-        "charges": 509
+        "charges": 525
       },
       "workerKills": 8,
-      "loadSeconds": 6.3,
-      "settleSeconds": 24.2,
+      "loadSeconds": 6.5,
+      "settleSeconds": 0,
       "timeToFinalMs": {
-        "p50": 1487,
-        "p95": 8075,
-        "max": 41630
+        "p50": 192,
+        "p95": 8050,
+        "max": 9806
       },
       "timeToFinalMsExcludingSlowCard": {
-        "p50": 1247,
-        "p95": 4343
+        "p50": 185,
+        "p95": 918
       },
       "violations": {
         "I1": 0,
@@ -660,44 +659,45 @@
       "citations": 500,
       "submissions": 3500,
       "statusCounts": {
-        "same_key:202": 2500,
-        "competing:409": 988,
-        "competing:202": 12
+        "same_key:202": 2485,
+        "competing:409": 968,
+        "competing:202": 32,
+        "same_key:409": 15
       },
-      "payments": 542,
-      "succeeded": 462,
+      "payments": 559,
+      "succeeded": 479,
       "failed": 80,
       "failureReasons": {
         "card_declined": 80
       },
       "stillOpen": 0,
-      "ledgerCharges": 512,
+      "ledgerCharges": 529,
       "gatewayFaults": {
-        "requests": 519,
-        "faults": 60,
+        "requests": 537,
+        "faults": 64,
         "byKind": {
           "out_of_order_webhook": 15,
-          "delay": 7,
+          "delay": 8,
           "timeout": 7,
-          "duplicate_webhook": 17,
-          "error_500": 7,
-          "error_after_charge": 7
+          "duplicate_webhook": 18,
+          "error_500": 8,
+          "error_after_charge": 8
         },
         "rate": 0.1,
         "forced": null,
-        "charges": 512
+        "charges": 529
       },
       "workerKills": 8,
-      "loadSeconds": 6.3,
+      "loadSeconds": 6.2,
       "settleSeconds": 0,
       "timeToFinalMs": {
-        "p50": 540,
-        "p95": 3649,
-        "max": 9820
+        "p50": 193,
+        "p95": 3895,
+        "max": 11892
       },
       "timeToFinalMsExcludingSlowCard": {
-        "p50": 508,
-        "p95": 1824
+        "p50": 181,
+        "p95": 776
       },
       "violations": {
         "I1": 0,
@@ -714,45 +714,45 @@
       "citations": 500,
       "submissions": 3500,
       "statusCounts": {
-        "same_key:202": 2480,
-        "competing:409": 972,
-        "competing:202": 28,
-        "same_key:409": 20
+        "same_key:202": 2490,
+        "competing:409": 952,
+        "competing:202": 48,
+        "same_key:409": 10
       },
-      "payments": 555,
-      "succeeded": 454,
-      "failed": 101,
+      "payments": 577,
+      "succeeded": 474,
+      "failed": 103,
       "failureReasons": {
-        "card_declined": 101
+        "card_declined": 103
       },
       "stillOpen": 0,
-      "ledgerCharges": 524,
+      "ledgerCharges": 546,
       "gatewayFaults": {
-        "requests": 536,
-        "faults": 53,
+        "requests": 556,
+        "faults": 55,
         "byKind": {
-          "error_after_charge": 10,
+          "error_after_charge": 11,
           "duplicate_webhook": 7,
-          "out_of_order_webhook": 9,
+          "out_of_order_webhook": 10,
           "delay": 11,
           "timeout": 6,
           "error_500": 10
         },
         "rate": 0.1,
         "forced": null,
-        "charges": 524
+        "charges": 546
       },
       "workerKills": 8,
       "loadSeconds": 6.4,
-      "settleSeconds": 0,
+      "settleSeconds": 16.1,
       "timeToFinalMs": {
-        "p50": 472,
-        "p95": 3207,
-        "max": 10066
+        "p50": 212,
+        "p95": 8022,
+        "max": 31064
       },
       "timeToFinalMsExcludingSlowCard": {
-        "p50": 455,
-        "p95": 1692
+        "p50": 201,
+        "p95": 995
       },
       "violations": {
         "I1": 0,

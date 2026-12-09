@@ -88,36 +88,48 @@ against the gateway's ledger:
 
 There are 4 scenarios × 3 gateway seeds (1, 2, 3). In "10% + kills", the worker gets SIGKILL
 every 2.5 s, 8 times per run, during the load and while charges are in flight. The services run
-with their default settings, as deployed: worker concurrency 5, gateway timeout 5 s, and
+with their default settings, as deployed: worker concurrency 20, gateway timeout 5 s, and
 5 attempts with 1/2/4/8 s backoff. k6 is not used because the harness has to kill the worker and
 read the database and ledger.
 
 | Scenario           | Payments | Succeeded | Failed (all `card_declined`) |  I1 |  I2 |  I3 | p95 time to final, per seed | Same, without slow card (worst) |
 | ------------------ | -------: | --------: | ---------------------------: | --: | --: | --: | --------------------------- | ------------------------------: |
-| 0% faults          |    1,745 |     1,483 |                          262 |   0 |   0 |   0 | 8.0 / 0.3 / 8.1 s           |                          0.26 s |
-| 10% faults         |    1,635 |     1,381 |                          254 |   0 |   0 |   0 | 12.1 / 5.6 / 5.0 s          |                          12.0 s |
-| 30% faults         |    1,604 |     1,353 |                          251 |   0 |   0 |   0 | 38.6 / 34.2 / 26.3 s        |                          37.9 s |
-| 10% faults + kills |    1,634 |     1,379 |                          255 |   0 |   0 |   0 | 8.1 / 3.6 / 3.2 s           |                           4.3 s |
+| 0% faults          |    1,746 |     1,478 |                          268 |   0 |   0 |   0 | 8.0 / 0.3 / 8.0 s           |                          0.25 s |
+| 10% faults         |    1,738 |     1,476 |                          262 |   0 |   0 |   0 | 8.0 / 3.7 / 4.0 s           |                          0.29 s |
+| 30% faults         |    1,641 |     1,391 |                          250 |   0 |   0 |   0 | 8.1 / 6.2 / 4.8 s           |                           4.7 s |
+| 10% faults + kills |    1,689 |     1,431 |                          258 |   0 |   0 |   0 | 8.1 / 3.9 / 8.0 s           |                           1.0 s |
 
-All 12 runs together: 6,618 payments, 42,000 submissions, 848 injected gateway faults and 24
+All 12 runs together: 6,814 payments, 42,000 submissions, 876 injected gateway faults and 24
 worker kills. **There were 0 invariant violations.** No payment failed because of a fault: every
 failure is a declined card. Every same-key group got one payment back.
 
-| Target                               | Result                              | Met          |
-| ------------------------------------ | ----------------------------------- | ------------ |
-| Zero invariant violations            | 0 across all 12 runs                | yes          |
-| p95 time to final ≤ 10 s, 10% faults | 5.0 s, 5.6 s and **12.1 s** by seed | 2 of 3 seeds |
+| Target                               | Result                         | Met |
+| ------------------------------------ | ------------------------------ | --- |
+| Zero invariant violations            | 0 across all 12 runs           | yes |
+| p95 time to final ≤ 10 s, 10% faults | 8.0 s, 3.7 s and 4.0 s by seed | yes |
 
-**Finding: the p95 miss is queueing in the worker, not retries.** The harness submits all 500
-citations in about 6 s. The worker charges 5 payments at a time, and each `timeout` fault holds
-a slot for the full 5 s gateway timeout before the retry. Seed 1 drew the most timeouts (17), so
-a queue built up behind them: even the median payment took 2.6 s, against 0.1 s with no faults.
-That is also why 30% faults reaches 26–39 s. To check, seed 1 was rerun once with
-`WORKER_CONCURRENCY=20`, and its p95 fell from 12.1 s to 8.0 s, which is the slow card's designed
-8 s settle. That run was a diagnostic and is not in `m2-summary.json`. Ways to meet the target:
-raise the worker concurrency, shorten the gateway timeout, or both.
+Where a p95 reads 8.0 s, it is the slow card: 5% of payments are designed to settle by webhook
+after 8 s, so the 95th percentile lands on that boundary in some seeds. Without the slow card,
+10% faults has a p95 under 0.3 s.
 
-In the kills scenario, the slowest payment took 42 s. Its job was running when the worker was
-killed, so it waited for BullMQ's stalled-job check before another worker picked it up. Its p95 is not higher than plain
-10% faults. The restarts may spread the burst out, but with 3 seeds the difference is within
-run-to-run variance.
+**Finding: worker concurrency, not retries, decided the p95.** The first M2 run used a
+concurrency of 5. The harness submits all 500 citations in about 6 s, and each `timeout` fault
+holds a worker slot for the full 5 s gateway timeout before the retry, so a queue built up
+behind the timeouts. Invariants held, but at 10% faults the p95 was 12.1 / 5.6 / 5.0 s by seed
+(seed 1 drew the most timeouts, 17), missing the target in one seed, and 30% faults reached
+26–39 s. The default was raised to 20 (`apps/worker/src/config.ts`), and all 12 runs were
+repeated; the table above is that rerun.
+
+| p95 time to final, worst seed | Concurrency 5 | Concurrency 20 |
+| ----------------------------- | ------------: | -------------: |
+| 10% faults                    |        12.1 s |          8.0 s |
+| 30% faults                    |        38.6 s |          8.1 s |
+| 10% faults + kills            |         8.1 s |          8.1 s |
+| Median, 10% faults, seed 1    |         2.6 s |         0.15 s |
+
+The cost is up to 22 database connections from the worker (20 jobs plus 2), well under
+Postgres's default limit of 100.
+
+In the kills scenario, the slowest payment took 31 s. Its job was running when the worker was
+killed, so it waited for BullMQ's stalled-job check before another worker picked it up. That
+affects only jobs in flight at a kill, so it does not move the p95.
