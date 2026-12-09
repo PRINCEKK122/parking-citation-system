@@ -79,7 +79,11 @@ docker compose -f compose.prod.yml --env-file .env.prod run --rm api node dist/s
 
 `PUBLIC_URL=https://<host>` gets a Let's Encrypt certificate automatically (ports 80 and 443
 must be open). For a local run, use `PUBLIC_URL=http://localhost:8088` and `HTTP_PORT=8088`.
-Compose refuses to start if a required secret is missing.
+Secrets live only in `.env.prod` on the server, created there with `openssl rand -hex 32`,
+and are never committed. Two guards stop a bad config: compose refuses to start if a required
+variable is unset, and with `NODE_ENV=production` the API, worker and gateway refuse to start if
+a required variable is missing, a dev default or an `.env.example` placeholder. `/health`
+reports the deployed version.
 
 ## Running the frontend without a backend
 

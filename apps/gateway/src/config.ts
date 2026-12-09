@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { assertProductionEnv } from "@pcs/shared/production-env";
 
 const envSchema = z.object({
   GATEWAY_PORT: z.coerce.number().int().positive().default(4100),
@@ -17,6 +18,14 @@ const envSchema = z.object({
   FAULT_TIMEOUT_MS: z.coerce.number().int().nonnegative().default(30_000),
 });
 
+/** In production these must be set explicitly: never a dev default or a placeholder. */
+const PRODUCTION_REQUIRED = [
+  "WEB_ORIGIN",
+  "GATEWAY_API_KEY",
+  "WEBHOOK_URL",
+  "WEBHOOK_HMAC_SECRET",
+] as const;
+
 export type GatewayConfig = z.infer<typeof envSchema>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): GatewayConfig {
@@ -24,5 +33,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): GatewayConfig 
   if (!parsed.success) {
     throw new Error(`Invalid gateway configuration: ${z.prettifyError(parsed.error)}`);
   }
+  assertProductionEnv("gateway", env, PRODUCTION_REQUIRED);
   return parsed.data;
 }

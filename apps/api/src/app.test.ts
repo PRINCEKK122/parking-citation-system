@@ -30,6 +30,7 @@ describe("api app without services", () => {
     expect(res.body).toEqual({
       status: "degraded",
       service: "api",
+      version: "dev",
       checks: { database: "down", redis: "down" },
     });
   });
@@ -69,6 +70,7 @@ describe.skipIf(!hasDatabase)("api app with services", () => {
     expect(res.body).toEqual({
       status: "ok",
       service: "api",
+      version: "dev",
       checks: { database: "ok", redis: "ok" },
     });
   });

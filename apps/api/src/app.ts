@@ -72,6 +72,7 @@ export function createApp(deps: AppDeps) {
     res.status(healthy ? 200 : 503).json({
       status: healthy ? "ok" : "degraded",
       service: "api",
+      version: deps.config.APP_VERSION,
       checks,
     });
   });
