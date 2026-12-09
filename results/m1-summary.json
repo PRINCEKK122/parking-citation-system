@@ -1,0 +1,146 @@
+{
+  "evaluation": "M1 lookup recovery",
+  "generatedAt": "2026-12-09T05:43:25.113Z",
+  "setup": {
+    "dataSeed": 42,
+    "queriesSeed": 7,
+    "anchor": "2026-12-01",
+    "vehicles": 10006,
+    "plateRule": {
+      "maxDistance": 1,
+      "margin": 0.5
+    },
+    "mode": "in-process lookup service against Postgres (no HTTP)",
+    "node": "v22.22.2"
+  },
+  "queries": {
+    "exact": 500,
+    "unknown": 500,
+    "typo": 1000
+  },
+  "exactCorrect": 1,
+  "unknownCorrect": 0.994,
+  "typoRecall": 0.916,
+  "recallByClass": {
+    "confusable": {
+      "n": 200,
+      "recall": 1,
+      "missed": 0,
+      "wrongSuggestion": 0,
+      "collisionsResampled": 0
+    },
+    "confusable_x2": {
+      "n": 200,
+      "recall": 1,
+      "missed": 0,
+      "wrongSuggestion": 0,
+      "collisionsResampled": 0
+    },
+    "transposition": {
+      "n": 200,
+      "recall": 0.58,
+      "missed": 83,
+      "wrongSuggestion": 1,
+      "collisionsResampled": 0
+    },
+    "substitution": {
+      "n": 200,
+      "recall": 1,
+      "missed": 0,
+      "wrongSuggestion": 0,
+      "collisionsResampled": 0
+    },
+    "deletion": {
+      "n": 200,
+      "recall": 1,
+      "missed": 0,
+      "wrongSuggestion": 0,
+      "collisionsResampled": 0
+    }
+  },
+  "falseMatches": {
+    "onUnknown": 3,
+    "wrongSuggestionOnTypo": 1,
+    "rate": 0.0027,
+    "denominator": 1500
+  },
+  "latencyMs": {
+    "withNearMatch": {
+      "all": {
+        "n": 2000,
+        "p50": 3.23,
+        "p95": 7.48,
+        "p99": 11.66,
+        "max": 16.95
+      },
+      "exact": {
+        "n": 500,
+        "p50": 0.26,
+        "p95": 0.56,
+        "p99": 0.83,
+        "max": 1.64
+      },
+      "unknown": {
+        "n": 500,
+        "p50": 3.55,
+        "p95": 11.61,
+        "p99": 12.04,
+        "max": 16.95
+      },
+      "typo": {
+        "n": 1000,
+        "p50": 3.39,
+        "p95": 3.84,
+        "p99": 4.56,
+        "max": 7.48
+      }
+    },
+    "exactOnlyBaseline": {
+      "all": {
+        "n": 2000,
+        "p50": 0.16,
+        "p95": 0.4,
+        "p99": 0.56,
+        "max": 0.92
+      },
+      "exact": {
+        "n": 500,
+        "p50": 0.21,
+        "p95": 0.5,
+        "p99": 0.67,
+        "max": 0.92
+      },
+      "unknown": {
+        "n": 500,
+        "p50": 0.14,
+        "p95": 0.41,
+        "p99": 0.58,
+        "max": 0.73
+      },
+      "typo": {
+        "n": 1000,
+        "p50": 0.13,
+        "p95": 0.3,
+        "p99": 0.49,
+        "max": 0.63
+      }
+    }
+  },
+  "targets": {
+    "falseMatchRate": {
+      "target": "<= 0.005",
+      "actual": 0.0027,
+      "met": true
+    },
+    "confusableRecall": {
+      "target": ">= 0.9",
+      "actual": 1,
+      "met": true
+    },
+    "p95LatencyMs": {
+      "target": "<= 300",
+      "actual": 7.48,
+      "met": true
+    }
+  }
+}
