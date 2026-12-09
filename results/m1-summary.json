@@ -1,6 +1,6 @@
 {
   "evaluation": "M1 lookup recovery",
-  "generatedAt": "2026-12-09T05:43:25.113Z",
+  "generatedAt": "2026-12-09T05:48:41.995Z",
   "setup": {
     "dataSeed": 42,
     "queriesSeed": 7,
@@ -20,7 +20,7 @@
   },
   "exactCorrect": 1,
   "unknownCorrect": 0.994,
-  "typoRecall": 0.916,
+  "typoRecall": 1,
   "recallByClass": {
     "confusable": {
       "n": 200,
@@ -38,9 +38,9 @@
     },
     "transposition": {
       "n": 200,
-      "recall": 0.58,
-      "missed": 83,
-      "wrongSuggestion": 1,
+      "recall": 1,
+      "missed": 0,
+      "wrongSuggestion": 0,
       "collisionsResampled": 0
     },
     "substitution": {
@@ -60,76 +60,76 @@
   },
   "falseMatches": {
     "onUnknown": 3,
-    "wrongSuggestionOnTypo": 1,
-    "rate": 0.0027,
+    "wrongSuggestionOnTypo": 0,
+    "rate": 0.002,
     "denominator": 1500
   },
   "latencyMs": {
     "withNearMatch": {
       "all": {
         "n": 2000,
-        "p50": 3.23,
-        "p95": 7.48,
-        "p99": 11.66,
-        "max": 16.95
+        "p50": 2.24,
+        "p95": 8.76,
+        "p99": 12.02,
+        "max": 23.66
       },
       "exact": {
         "n": 500,
         "p50": 0.26,
-        "p95": 0.56,
-        "p99": 0.83,
-        "max": 1.64
+        "p95": 0.76,
+        "p99": 1.14,
+        "max": 1.66
       },
       "unknown": {
         "n": 500,
-        "p50": 3.55,
-        "p95": 11.61,
-        "p99": 12.04,
-        "max": 16.95
+        "p50": 3.75,
+        "p95": 11.98,
+        "p99": 14.45,
+        "max": 23.66
       },
       "typo": {
         "n": 1000,
-        "p50": 3.39,
-        "p95": 3.84,
-        "p99": 4.56,
-        "max": 7.48
+        "p50": 3.54,
+        "p95": 5.1,
+        "p99": 7.78,
+        "max": 10.95
       }
     },
     "exactOnlyBaseline": {
       "all": {
         "n": 2000,
-        "p50": 0.16,
-        "p95": 0.4,
-        "p99": 0.56,
-        "max": 0.92
+        "p50": 0.19,
+        "p95": 0.57,
+        "p99": 0.88,
+        "max": 1.85
       },
       "exact": {
         "n": 500,
         "p50": 0.21,
-        "p95": 0.5,
-        "p99": 0.67,
-        "max": 0.92
+        "p95": 0.73,
+        "p99": 1.07,
+        "max": 1.85
       },
       "unknown": {
         "n": 500,
-        "p50": 0.14,
-        "p95": 0.41,
-        "p99": 0.58,
-        "max": 0.73
+        "p50": 0.19,
+        "p95": 0.57,
+        "p99": 0.76,
+        "max": 0.95
       },
       "typo": {
         "n": 1000,
-        "p50": 0.13,
-        "p95": 0.3,
-        "p99": 0.49,
-        "max": 0.63
+        "p50": 0.15,
+        "p95": 0.47,
+        "p99": 0.68,
+        "max": 1.04
       }
     }
   },
   "targets": {
     "falseMatchRate": {
       "target": "<= 0.005",
-      "actual": 0.0027,
+      "actual": 0.002,
       "met": true
     },
     "confusableRecall": {
@@ -139,7 +139,7 @@
     },
     "p95LatencyMs": {
       "target": "<= 300",
-      "actual": 7.48,
+      "actual": 8.76,
       "met": true
     }
   }

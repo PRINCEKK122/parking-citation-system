@@ -84,6 +84,21 @@ describe.skipIf(!hasDatabase)("GET /api/lookup", () => {
     expect(res.body.citations).toBeUndefined();
   });
 
+  // A swap on a short plate breaks most trigrams (similarity 0.273 and 0.167 here, under the 0.3
+  // threshold), so these are found through plate_anagram_key, not pg_trgm (evaluation M1).
+  it.each([
+    ["XY7Z89", [2, 3]], // swapped
+    ["XY7ZB9", [2, 3, 4]], // swapped, and B for 8
+  ])("suggests a near match for a short swapped plate %s → XYZ789", async (q, changedPositions) => {
+    const res = await look(q, "IL");
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      outcome: "near_match",
+      suggestion: "XYZ789",
+      changedPositions,
+    });
+  });
+
   it("does not suggest a plate from another state", async () => {
     expect((await look("A8C1234", "IL")).body.outcome).toBe("unknown_identifier");
   });
