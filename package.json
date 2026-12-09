@@ -28,7 +28,9 @@
     "seed": "npm run seed --workspace @pcs/api --",
     "dev:gateway": "npm run dev --workspace @pcs/gateway",
     "dev:worker": "npm run dev --workspace @pcs/worker",
-    "e2e:full": "npm run e2e:full --workspace @pcs/web"
+    "e2e:full": "npm run e2e:full --workspace @pcs/web",
+    "eval:m1": "npm run eval:m1 --workspace @pcs/api --",
+    "eval:m2": "npm run eval:m2 --workspace @pcs/api --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

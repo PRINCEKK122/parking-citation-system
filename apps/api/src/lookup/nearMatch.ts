@@ -10,7 +10,9 @@ const CANDIDATES = 20;
  *   1. pg_trgm: identifiers with trigram similarity ≥ 0.3 (the default threshold of `%`),
  *      best 20, using the GIN index;
  *   2. for plates, also those equal after folding look-alike characters (canonical_plate),
- *      which trigrams can miss on short plates.
+ *      which trigrams can miss on short plates;
+ *   3. for plates, also those with the same characters in another order (plate_anagram_key):
+ *      a swap breaks most trigrams of a short plate, so (1) misses it (evaluation M1).
  * Then pickNearMatch applies the weighted distance and the unique-and-margin rule.
  * Tickets get no near match: ticket numbers are dense, so a typo is usually someone else's ticket.
  */
@@ -28,6 +30,10 @@ export function dbNearMatchFinder(pool: Pool): NearMatchFinder {
          UNION
          (SELECT plate_norm FROM vehicles
           WHERE plate_state = $2 AND canonical_plate(plate_norm) = canonical_plate($1)
+          LIMIT ${CANDIDATES})
+         UNION
+         (SELECT plate_norm FROM vehicles
+          WHERE plate_state = $2 AND plate_anagram_key(plate_norm) = plate_anagram_key($1)
           LIMIT ${CANDIDATES})`,
         [identifier.value, identifier.state],
       );
