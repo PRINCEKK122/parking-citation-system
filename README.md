@@ -103,6 +103,26 @@ uses the repository secrets `DEPLOY_SSH_KEY` (private key) and `DEPLOY_KNOWN_HOS
 host key), and the variable `DEPLOY_HOST`. After changing `deploy/pcs-deploy.sh`, install the new
 copy on the server: `sudo install -m 755 deploy/pcs-deploy.sh /usr/local/bin/pcs-deploy`.
 
+## Backups and recovery
+
+- **Restarts:** every service has `restart: unless-stopped` and a health check, so a crashed
+  service comes back on its own. Container logs rotate at 3 × 10 MB per service.
+- **Backups:** the `backup` service (`deploy/backup.sh`) runs `pg_dump` when it starts and then
+  daily at 03:00 UTC. Dumps go into the `pcs_backups` volume, and the newest 7 are kept.
+
+On the server, from `/opt/pcs`:
+
+```bash
+C="docker compose -f compose.prod.yml --env-file .env.prod"
+$C run --rm --no-deps --entrypoint ls backup -l /backups          # list backups
+$C up -d --force-recreate backup                                  # take one now
+# Restore the newest backup over the live database (stop writers first):
+$C stop api worker
+$C run --rm --no-deps --entrypoint sh backup -c \
+  'pg_restore --host postgres --username pcs --dbname pcs --clean --if-exists --no-owner "$(ls -1t /backups/pcs-*.dump | head -1)"'
+$C start api worker
+```
+
 ## Running the frontend without a backend
 
 With `VITE_USE_MOCKS=true` (used by the preview deploy and the e2e tests), a service worker in the browser
