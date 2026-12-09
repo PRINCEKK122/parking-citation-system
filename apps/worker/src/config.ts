@@ -25,7 +25,11 @@ const envSchema = z.object({
     .default(10 * 60_000),
   /** If set, serve GET /health on this port (for process managers and the e2e harness). */
   WORKER_HEALTH_PORT: z.coerce.number().int().positive().optional(),
-  WORKER_CONCURRENCY: z.coerce.number().int().positive().default(5),
+  /**
+   * Charge jobs run at once. 20, not 5: each gateway timeout holds a slot for GATEWAY_TIMEOUT_MS,
+   * and at 5 slots a burst with 10% faults queued past the 10 s p95 target (results/README.md, M2).
+   */
+  WORKER_CONCURRENCY: z.coerce.number().int().positive().default(20),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
 });
 
