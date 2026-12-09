@@ -28,6 +28,12 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   url.pathname = `/${name}`;
   await migrate(url.href);
   const pool = new pg.Pool({ connectionString: url.href, max: 20 });
+  // drop() ends with DROP DATABASE ... WITH (FORCE), which terminates any connection a test
+  // left closing (e.g. a job the worker was force-closed in). Postgres reports that as 57P01 on
+  // the idle client; without a listener it becomes an unhandled error that fails the test run.
+  pool.on("error", (err: Error & { code?: string }) => {
+    if (err.code !== "57P01") console.error("test database pool error", err);
+  });
 
   return {
     url: url.href,
