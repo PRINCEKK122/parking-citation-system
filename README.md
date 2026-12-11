@@ -12,6 +12,51 @@ It fixes two problems found in a heuristic evaluation of the City of St. Louis p
 
 All data is synthetic and all cards are test cards. Not affiliated with any city.
 
+## For graders
+
+**Commit to grade:** the commit tagged `v1.0`. It is also the version the live site reports at
+<https://parking-citation-pcs.northcentralus.cloudapp.azure.com/health> (`"version"`).
+
+**Install and verify** (Node.js 22 or 24, Docker running; about 10 minutes the first time):
+
+```bash
+git clone https://github.com/PRINCEKK122/parking-citation-system.git
+cd parking-citation-system && git checkout v1.0
+cp .env.example .env
+npm ci
+npm run dev:services              # Postgres 17 + Redis 7 in Docker, waits until healthy
+npm run check                     # format, lint, typecheck, unit + integration tests
+npx playwright install chromium   # once
+npm run e2e                       # browser tests T3, T4 and accessibility, phone + desktop
+npm run e2e:full                  # T1 on the full stack: real API, gateway and worker
+```
+
+**What you should see**
+
+- `npm run check` ends with every workspace passing: 364 tests in total (187 API, 15 gateway,
+  119 web, 43 shared). The API tests use real Postgres and Redis, in throwaway databases that
+  never touch development data.
+- `npm run e2e` reports `20 passed`; `npm run e2e:full` reports `2 passed`.
+- Tests T1–T9 from the report are in the files listed under
+  [Where each planned test lives](#where-each-planned-test-lives).
+
+**Reproduce the two Red Track metrics** (each takes a few minutes; services must be running):
+
+```bash
+npm run eval:m1    # M1 lookup recovery → results/m1-summary.json
+npm run eval:m2    # M2 payments under faults → results/m2-summary.json
+```
+
+Expect M1: false-match rate 0.20%, 100% recall on every typo class, p95 about 9 ms. Expect M2:
+0 invariant violations in all 12 runs and a worst p95 time to final of about 8 s at 10% faults.
+Accuracy numbers are identical on every run with the same seeds; timings vary slightly by
+machine. [`results/README.md`](results/README.md) explains every number.
+
+**Try it by hand:** run the whole system (next sections), or use the live site. On the lookup page
+enter plate `A8C1234` with state `MO` to get "Did you mean ABC1234?". Pay ticket `T00012345` with
+card `4000 0000 0000 0002` to see a decline that keeps the form, then with `4242 4242 4242 4242`
+to get a receipt.
+
 ## Repository layout
 
 | Path                | What it is                                                                                        |
